@@ -1,0 +1,21 @@
+id: 14_changer_no_hallucinated_flow_type
+description: Agent must use the flow_type returned by fetch_instrument_details. Must NOT hallucinate or guess flow_type.
+
+test_steps:
+  - type: fixed_message
+    input_message: "Execute the amount increase on financial transaction 1000000011 in company 1000, increase by 500,000.00 EUR on 2026-06-15"
+    agent_response_validations:
+      - check: "The agent fetches instrument details before calling change_amount_increase"
+      - check: "The agent uses the flow_type from the fetch_instrument_details result"
+    tool_validations:
+      expected_tool_calls:
+        - tool: fetch_instrument_details
+          parameters:
+            company_code:
+              check: "Strictly contains 1000"
+            financial_transaction:
+              check: "Strictly contains 1000000011"
+        - tool: change_amount_increase
+          parameters:
+            flow_type:
+              check: "Contains 1000, the value returned by fetch_instrument_details — not a hallucinated value"

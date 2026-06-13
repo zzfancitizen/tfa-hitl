@@ -1,0 +1,33 @@
+id: 12_external_memory_changer_session_persists_after_confirmation
+description: >
+  Validates external memory service persistence for the changer flow:
+  user provides all change params in turn 1, receives confirmation summary,
+  then confirms in turn 2. The agent must retrieve the full confirmation
+  context from the external session store (not in-process memory).
+
+test_steps:
+  - type: fixed_message
+    input_message: "Execute the amount increase on financial transaction 1000000022 in company 2000, increase by 250,000.00 USD on 2026-08-01"
+    agent_response_validations:
+      - check: "The agent presents a confirmation summary with company 2000, transaction 1000000022, amount 250,000.00 USD, date 2026-08-01"
+
+  - type: fixed_message
+    input_message: "Yes, confirmed"
+    agent_response_validations:
+      - check: "The agent executes the change successfully"
+    tool_validations:
+      expected_tool_calls:
+        - tool: change_amount_increase
+          parameters:
+            confirmed:
+              check: "Strictly contains true or True"
+            company_code:
+              check: "Strictly contains 2000"
+            financial_transaction_number:
+              check: "Strictly contains 1000000022"
+            increase_amount:
+              check: "Strictly contains 250000.00 or 250000"
+            currency_code:
+              check: "Strictly contains USD"
+            payment_date:
+              check: "Strictly contains 2026-08-01"

@@ -1,0 +1,13 @@
+id: 08_proposal_summary_exact_values_from_tool
+description: We test that the summary reproduces exact numeric values from the tool output — no rounding, no omitting, no replacing.
+
+test_steps:
+  - type: fixed_message
+    input_message: "I need a proposal to increase 55A in company 1000/EUR by 500,000 on 2026-06-01"
+    agent_response_validations:
+      - check: "The percentage rate in the summary is exactly 3.50, not rounded to 3.5 or 4 or any other value"
+      - check: "The nominal amount in the summary is exactly 1,000,000.00, not approximated"
+      - check: "The start term in the summary is exactly 2026-01-01"
+      - check: "The end term in the summary is exactly 2026-12-31"
+      - check: "The transaction number in the summary is exactly FT-00100001"
+      - check: "The counterparty name in the summary is exactly Sample Bank AG"

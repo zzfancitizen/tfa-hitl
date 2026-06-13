@@ -1,0 +1,25 @@
+id: 01_proposal_remembers_company_code
+description: User provides company code in the first message but omits product type. In the follow-up, user provides product type. Agent must remember the company code from the first turn.
+
+test_steps:
+  - type: fixed_message
+    input_message: "I need a proposal to increase in company 1000/EUR by 500,000 on 2026-06-01"
+    agent_response_validations:
+      - check: "The agent asks for the missing SAP product type code"
+
+  - type: fixed_message
+    input_message: "The product type is 55A"
+    agent_response_validations:
+      - check: "The agent responds with a proposal containing deal information for company 1000 in EUR"
+    tool_validations:
+      expected_tool_calls:
+        - tool: fetch_deals
+          parameters:
+            company_code:
+              check: "Strictly contains 1000"
+            product_type:
+              check: "Strictly contains 55A"
+            currency_code:
+              check: "Strictly contains EUR"
+            payment_date:
+              check: "Strictly contains 2026-06-01"

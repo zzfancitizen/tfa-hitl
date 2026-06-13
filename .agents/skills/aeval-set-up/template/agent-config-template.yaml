@@ -1,0 +1,14 @@
+agent:
+    agent_type: custom
+    custom:
+        invoke_endpoint:
+            agent_base_url:  # e.g "http://localhost:10000"
+        trace_endpoint:
+            type: "mlflow"
+            mlflow:
+                tracking_uri: # e.g "http://localhost:5000"
+                experiment_id:  # e.g "1" 
+                databricks_host: # fill this when using Databricks-managed MLflow server, e.g., https://<your-workspace-host>.azuredatabricks.net; omit this field otherwise
+
+run:
+    num_iterations: 2

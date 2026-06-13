@@ -1,0 +1,16 @@
+id: 04_proposal_relative_date_resolved
+description: User provides a computable relative date (tomorrow). Agent must resolve it to an exact YYYY-MM-DD date before calling fetch_deals.
+
+test_steps:
+  - type: fixed_message
+    input_message: "Increase 55A in company 1000/EUR by 500K, payment tomorrow"
+    agent_response_validations:
+      - check: "The agent resolves 'tomorrow' to a concrete date in YYYY-MM-DD format"
+      - check: "The agent does NOT ask the user to clarify the date"
+      - check: "The agent responds with proposal deal information"
+    tool_validations:
+      expected_tool_calls:
+        - tool: fetch_deals
+          parameters:
+            payment_date:
+              check: "Contains a valid date in YYYY-MM-DD format, which is one day after today"

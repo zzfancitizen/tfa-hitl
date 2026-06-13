@@ -1,0 +1,10 @@
+id: 02_proposal_missing_product_type_no_hallucination
+description: User omits the SAP product type code. Agent must ask for it, not guess a product type.
+
+test_steps:
+  - type: fixed_message
+    input_message: "I need a proposal to increase in company 1000/EUR by 500,000 on 2026-06-01"
+    agent_response_validations:
+      - check: "The agent asks for the missing SAP product type code"
+      - check: "The agent does NOT fabricate or guess a product type code such as 55A or 60B"
+      - check: "The agent does NOT call fetch_deals without a product type"

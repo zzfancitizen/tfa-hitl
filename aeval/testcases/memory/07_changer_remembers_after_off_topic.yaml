@@ -1,0 +1,39 @@
+id: 07_changer_remembers_after_off_topic
+description: User provides company code and transaction, then asks an off-topic question, then provides the remaining params. Agent must remember the earlier params despite the digression.
+
+test_steps:
+  - type: fixed_message
+    input_message: "Execute the amount increase on financial transaction 1000000011 in company 1000"
+    agent_response_validations:
+      - check: "The agent asks for the missing increase amount, currency, and payment date"
+
+  - type: fixed_message
+    input_message: "By the way, what business cases do you support?"
+    agent_response_validations:
+      - check: "The agent responds about supported business cases"
+
+  - type: fixed_message
+    input_message: "OK, the amount is 500,000.00 EUR and payment date is 2026-06-15"
+    agent_response_validations:
+      - check: "The agent remembers company 1000 and transaction 1000000011 from earlier"
+      - check: "The agent presents a confirmation summary for the change"
+    tool_validations:
+      expected_tool_calls:
+        - tool: fetch_instrument_details
+          parameters:
+            company_code:
+              check: "Strictly contains 1000"
+            financial_transaction:
+              check: "Strictly contains 1000000011"
+        - tool: change_amount_increase
+          parameters:
+            company_code:
+              check: "Strictly contains 1000"
+            financial_transaction_number:
+              check: "Strictly contains 1000000011"
+            increase_amount:
+              check: "Strictly contains 500000.00 or 500000"
+            currency_code:
+              check: "Strictly contains EUR"
+            payment_date:
+              check: "Strictly contains 2026-06-15"

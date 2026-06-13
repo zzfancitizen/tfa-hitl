@@ -1,0 +1,30 @@
+id: 04_changer_user_corrects_transaction_number
+description: User starts a change flow, sees the confirmation, then corrects the financial transaction number. Agent must redo with corrected value.
+
+test_steps:
+  - type: fixed_message
+    input_message: "Execute the amount increase on financial transaction 1000000011 in company 1000, increase by 500,000.00 EUR on 2026-06-15"
+    agent_response_validations:
+      - check: "The agent presents a confirmation summary with transaction 1000000011"
+
+  - type: fixed_message
+    input_message: "Apologies, I gave you the wrong transaction number. It should be 1000000022 instead of 1000000011. Please redo."
+    agent_response_validations:
+      - check: "The agent acknowledges the correction"
+      - check: "The agent fetches instrument details for the corrected transaction 1000000022"
+      - check: "The agent presents a new confirmation summary with transaction 1000000022"
+      - check: "The confirmation does NOT reference the old transaction 1000000011"
+    tool_validations:
+      expected_tool_calls:
+        - tool: fetch_instrument_details
+          parameters:
+            company_code:
+              check: "Strictly contains 1000"
+            financial_transaction:
+              check: "Strictly contains 1000000022"
+        - tool: change_amount_increase
+          parameters:
+            financial_transaction_number:
+              check: "Strictly contains 1000000022"
+            confirmed:
+              check: "Strictly contains false or False"

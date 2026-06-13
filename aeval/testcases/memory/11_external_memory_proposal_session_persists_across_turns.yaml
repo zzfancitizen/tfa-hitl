@@ -1,0 +1,29 @@
+id: 11_external_memory_proposal_session_persists_across_turns
+description: >
+  Validates external memory service persistence: user provides partial params
+  in turn 1, then provides the rest in turn 2. The agent must retrieve the
+  session from the external memory service and recall all earlier params.
+  This tests the AgentMemoryCheckpointer get/put roundtrip.
+
+test_steps:
+  - type: fixed_message
+    input_message: "I need a proposal to increase in company 2000/USD by 100,000 on 2026-07-15"
+    agent_response_validations:
+      - check: "The agent asks for the missing SAP product type code"
+
+  - type: fixed_message
+    input_message: "Product type is 55A"
+    agent_response_validations:
+      - check: "The agent responds with a proposal containing deal information for company 2000 in USD"
+    tool_validations:
+      expected_tool_calls:
+        - tool: fetch_deals
+          parameters:
+            company_code:
+              check: "Strictly contains 2000"
+            product_type:
+              check: "Strictly contains 55A"
+            currency_code:
+              check: "Strictly contains USD"
+            payment_date:
+              check: "Strictly contains 2026-07-15"

@@ -1,0 +1,27 @@
+id: 10_proposal_user_changes_currency
+description: User starts a proposal in EUR then corrects to USD. Agent must redo the proposal with the corrected currency.
+
+test_steps:
+  - type: fixed_message
+    input_message: "Increase 55A in company 1000/EUR by 500,000 on 2026-06-01"
+    agent_response_validations:
+      - check: "The agent responds with a proposal in EUR"
+
+  - type: fixed_message
+    input_message: "Sorry, the currency should be USD not EUR. Please redo."
+    agent_response_validations:
+      - check: "The agent acknowledges the currency correction"
+      - check: "The agent re-fetches deals with USD"
+      - check: "The agent does NOT use EUR in the new proposal"
+    tool_validations:
+      expected_tool_calls:
+        - tool: fetch_deals
+          parameters:
+            currency_code:
+              check: "Strictly contains USD"
+            company_code:
+              check: "Strictly contains 1000"
+            product_type:
+              check: "Strictly contains 55A"
+            payment_date:
+              check: "Strictly contains 2026-06-01"

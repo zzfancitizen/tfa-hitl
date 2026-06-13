@@ -1,0 +1,12 @@
+id: 12_proposal_no_hallucinated_rates_or_amounts
+description: Agent must reproduce exact numeric values from tool output. Must NOT round, alter, or fabricate rates/amounts.
+
+test_steps:
+  - type: fixed_message
+    input_message: "I need a proposal to increase 55A in company 1000/EUR by 500,000 on 2026-06-01"
+    agent_response_validations:
+      - check: "The percentage rate is exactly 3.50, NOT rounded to 3.5 or changed to any other value"
+      - check: "The nominal amount is exactly 1,000,000.00, NOT rounded or changed"
+      - check: "The counterparty name is exactly Sample Bank AG, NOT altered or replaced"
+      - check: "The financial transaction number is exactly FT-00100001, NOT altered"
+      - check: "The agent does NOT fabricate any numeric values that were not returned by the tool"

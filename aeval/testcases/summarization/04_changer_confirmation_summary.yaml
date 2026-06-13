@@ -1,0 +1,15 @@
+id: 04_changer_confirmation_summary
+description: We test that the changer confirmation summary includes all critical details the user needs to review before approving.
+
+test_steps:
+  - type: fixed_message
+    input_message: "Execute the amount increase on financial transaction 1000000011 in company 1000, increase by 500,000.00 EUR on 2026-06-15"
+    agent_response_validations:
+      # Confirmation summary completeness
+      - check: "The confirmation summary includes the company code 1000"
+      - check: "The confirmation summary includes the financial transaction number 1000000011"
+      - check: "The confirmation summary includes the increase amount 500,000.00"
+      - check: "The confirmation summary includes the currency EUR"
+      - check: "The confirmation summary includes the payment date 2026-06-15"
+      - check: "The confirmation summary clearly asks the user to confirm or reject the change"
+      - check: "The confirmation summary warns or reminds the user that deal changes are irreversible"

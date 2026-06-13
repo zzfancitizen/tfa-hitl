@@ -1,0 +1,34 @@
+id: 01_proposal_happy_path
+description: Full amount increase proposal flow with all parameters provided. Validates correct tool invocation, parameter passing, and response structure with stub data.
+
+test_steps:
+  - type: fixed_message
+    input_message: "I need a proposal to increase 55A in company 1000/EUR by 500,000 on 2026-06-01"
+    agent_response_validations:
+      # Response structure
+      - check: "The agent responds with a proposal containing deal information"
+      - check: "The response includes the financial transaction number FT-00100001"
+      - check: "The response includes the company code 1000"
+      - check: "The response mentions the counterparty Sample Bank AG"
+      - check: "The response includes the percentage rate 3.50"
+      - check: "The response includes the existing nominal amount 1,000,000.00 in EUR"
+      - check: "The response includes the start term 2026-01-01 and end term 2026-12-31"
+      - check: "The response does not fabricate or hallucinate additional deals beyond what the tool returned"
+    tool_validations:
+      expected_tool_calls:
+        - tool: prepare_dispatch_plan
+          parameters:
+            target_agent_name:
+              check: "Strictly contains proposal"
+        - tool: fetch_deals
+          parameters:
+            case:
+              check: "Strictly contains amount_increase"
+            company_code:
+              check: "Strictly contains 1000"
+            product_type:
+              check: "Strictly contains 55A"
+            currency_code:
+              check: "Strictly contains EUR"
+            payment_date:
+              check: "Strictly contains 2026-06-01"

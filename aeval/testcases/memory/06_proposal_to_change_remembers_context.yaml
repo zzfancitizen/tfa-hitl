@@ -1,0 +1,22 @@
+id: 06_proposal_to_change_remembers_context
+description: User completes a proposal flow, then asks to execute on one of the proposed deals. Agent must remember the company code and currency from the proposal context.
+
+test_steps:
+  - type: fixed_message
+    input_message: "I need a proposal to increase 55A in company 1000/EUR by 500,000 on 2026-06-01"
+    agent_response_validations:
+      - check: "The agent responds with a proposal containing deal FT-00100001"
+
+  - type: fixed_message
+    input_message: "Execute the amount increase on FT-00100001 with 500,000 EUR on 2026-06-01"
+    agent_response_validations:
+      - check: "The agent uses company code 1000 from the prior proposal context"
+      - check: "The agent presents a confirmation summary for the change"
+    tool_validations:
+      expected_tool_calls:
+        - tool: fetch_instrument_details
+          parameters:
+            company_code:
+              check: "Strictly contains 1000"
+            financial_transaction:
+              check: "Contains FT-00100001"

@@ -1,0 +1,27 @@
+id: 10_proposal_remembers_transaction_type_across_turns
+description: User provides optional transaction_type early on. Agent must carry it through to the fetch_deals call after all mandatory params are collected.
+
+test_steps:
+  - type: fixed_message
+    input_message: "I need an amount increase proposal for company 1000, transaction type 200"
+    agent_response_validations:
+      - check: "The agent asks for the missing product type, currency code, and payment date"
+
+  - type: fixed_message
+    input_message: "Product type 55A, currency EUR, payment date 2026-06-01"
+    agent_response_validations:
+      - check: "The agent responds with a proposal containing deal information"
+    tool_validations:
+      expected_tool_calls:
+        - tool: fetch_deals
+          parameters:
+            company_code:
+              check: "Strictly contains 1000"
+            product_type:
+              check: "Strictly contains 55A"
+            currency_code:
+              check: "Strictly contains EUR"
+            payment_date:
+              check: "Strictly contains 2026-06-01"
+            transaction_type:
+              check: "Contains 200"

@@ -1,0 +1,48 @@
+{
+  "name": "Treasury Transaction Agent",
+  "description": "Expert financial department manager for SAP Treasury & Risk Management. Coordinates specialist agents to deliver cost-optimized treasury instrument recommendations and execute confirmed changes.",
+  "version": "1.0.0",
+  "supportedInterfaces": [
+    {
+      "url": "{{BASE_URL}}",
+      "protocolBinding": "HTTP+JSON",
+      "protocolVersion": "1.0"
+    }
+  ],
+  "capabilities": {
+    "streaming": true,
+    "pushNotifications": true
+  },
+  "defaultInputModes": [
+    "text/plain"
+  ],
+  "defaultOutputModes": [
+    "text/plain"
+  ],
+  "skills": [
+    {
+      "id": "amount-increase-proposal",
+      "name": "Amount Increase Proposal",
+      "description": "Generate cost-optimized proposals for increasing the nominal amount on existing SAP TRM treasury instruments.",
+      "tags": ["treasury", "sap-trm", "proposal", "amount-increase"]
+    },
+    {
+      "id": "amount-increase-execution",
+      "name": "Amount Increase Execution",
+      "description": "Execute a confirmed amount increase on a SAP TRM treasury instrument via SAP OData.",
+      "tags": ["treasury", "sap-trm", "execution", "amount-increase"]
+    },
+    {
+      "id": "premature-proposal",
+      "name": "Premature Payment Proposal",
+      "description": "Analyse an existing SAP TRM treasury instrument and determine whether a premature repayment is possible.",
+      "tags": ["treasury", "sap-trm", "proposal", "premature"]
+    },
+    {
+      "id": "premature-execution",
+      "name": "Premature Payment Execution",
+      "description": "Execute a confirmed premature repayment on a SAP TRM treasury instrument.",
+      "tags": ["treasury", "sap-trm", "execution", "premature"]
+    }
+  ]
+}

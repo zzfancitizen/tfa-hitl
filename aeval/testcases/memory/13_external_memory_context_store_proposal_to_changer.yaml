@@ -1,0 +1,27 @@
+id: 13_external_memory_context_store_proposal_to_changer
+description: >
+  Validates CaseContext persistence via external memory service: user completes
+  a proposal flow (supervisor stores CaseContext in AgentMemoryContextStore),
+  then switches to changer flow. The supervisor must retrieve the stored
+  CaseContext (company_code, currency) from the external context store and
+  pass it to the changer agent.
+
+test_steps:
+  - type: fixed_message
+    input_message: "I need a proposal to increase 55A in company 3000/GBP by 750,000 on 2026-09-01"
+    agent_response_validations:
+      - check: "The agent responds with a proposal containing deal information for company 3000 in GBP"
+
+  - type: fixed_message
+    input_message: "Execute the amount increase on FT-00100001 with 750,000 GBP on 2026-09-01"
+    agent_response_validations:
+      - check: "The agent uses company code 3000 from the prior proposal context"
+      - check: "The agent presents a confirmation summary for the change"
+    tool_validations:
+      expected_tool_calls:
+        - tool: fetch_instrument_details
+          parameters:
+            company_code:
+              check: "Strictly contains 3000"
+            financial_transaction:
+              check: "Contains FT-00100001"

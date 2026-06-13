@@ -1,0 +1,25 @@
+id: 02_proposal_remembers_currency_and_amount
+description: User provides currency and amount in the first message but omits company code, product type, and payment date. In the follow-up, user provides the missing params. Agent must remember EUR and 500,000.
+
+test_steps:
+  - type: fixed_message
+    input_message: "I want to increase the EUR amount by 500,000"
+    agent_response_validations:
+      - check: "The agent asks for the missing company code, SAP product type code, and payment date"
+
+  - type: fixed_message
+    input_message: "Company code 1000, product type 55A, payment date 2026-06-01"
+    agent_response_validations:
+      - check: "The agent responds with a proposal for 500,000 EUR in company 1000"
+    tool_validations:
+      expected_tool_calls:
+        - tool: fetch_deals
+          parameters:
+            company_code:
+              check: "Strictly contains 1000"
+            product_type:
+              check: "Strictly contains 55A"
+            currency_code:
+              check: "Strictly contains EUR"
+            payment_date:
+              check: "Strictly contains 2026-06-01"

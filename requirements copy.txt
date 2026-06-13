@@ -1,0 +1,21 @@
+litellm==1.81.0
+rich==14.2.0
+langchain==1.2.6
+langchain-core==1.2.7
+langchain-litellm==0.3.5
+langgraph==1.0.6
+a2a-sdk[all]==0.3.22
+uvicorn==0.40.0
+httpx==0.28.1
+python-dotenv==1.2.1
+click==8.3.1
+pydantic==2.12.3
+PyYAML==6.0.2
+sap-cloud-sdk==0.2.0
+# opentelemetry-api==1.40.0
+# opentelemetry-sdk==1.40.0
+# opentelemetry-semantic-conventions==0.61b0
+# opentelemetry-instrumentation==0.61b0
+# opentelemetry-instrumentation-langchain==0.53.3
+# opentelemetry-semantic-conventions-ai==0.4.16
+# opentelemetry-exporter-otlp-proto-grpc==1.40.0

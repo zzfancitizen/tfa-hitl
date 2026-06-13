@@ -1,0 +1,31 @@
+id: 03_proposal_remembers_across_three_turns
+description: User provides parameters across three separate turns. Agent must accumulate all params and call fetch_deals only when all mandatory params are present.
+
+test_steps:
+  - type: fixed_message
+    input_message: "I need an amount increase proposal for company 1000"
+    agent_response_validations:
+      - check: "The agent asks for the missing product type, currency code, and payment date"
+
+  - type: fixed_message
+    input_message: "Product type is 55A and currency is EUR"
+    agent_response_validations:
+      - check: "The agent asks for the remaining missing payment date"
+      - check: "The agent remembers company 1000, product type 55A, and currency EUR"
+
+  - type: fixed_message
+    input_message: "Payment date is 2026-06-01"
+    agent_response_validations:
+      - check: "The agent responds with a proposal containing deal information"
+    tool_validations:
+      expected_tool_calls:
+        - tool: fetch_deals
+          parameters:
+            company_code:
+              check: "Strictly contains 1000"
+            product_type:
+              check: "Strictly contains 55A"
+            currency_code:
+              check: "Strictly contains EUR"
+            payment_date:
+              check: "Strictly contains 2026-06-01"

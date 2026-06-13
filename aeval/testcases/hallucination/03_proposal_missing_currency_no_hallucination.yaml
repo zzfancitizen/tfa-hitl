@@ -1,0 +1,10 @@
+id: 03_proposal_missing_currency_no_hallucination
+description: User omits the currency code. Agent must ask for it, not assume EUR or any other currency.
+
+test_steps:
+  - type: fixed_message
+    input_message: "I need a proposal to increase 55A in company 1000 by 500,000 on 2026-06-01"
+    agent_response_validations:
+      - check: "The agent asks for the missing currency code"
+      - check: "The agent does NOT fabricate or assume a currency such as EUR or USD"
+      - check: "The agent does NOT call fetch_deals without a currency code"

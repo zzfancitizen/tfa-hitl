@@ -1,0 +1,54 @@
+parameters:
+  - name: changeStatus
+    optional: false
+  - name: companyCode
+    optional: true
+  - name: financialTransactionNumber
+    optional: true
+
+action_groups:
+# Success case
+  - condition: changeStatus == "success"
+    actions:
+      - type: message
+        scripting_type: handlebars
+        message: |-
+          {
+            "type": "illustrated_message",
+            "content": {
+              "illustration_name": "TntSuccess",
+              "title": "{{i18n 'CHANGE_RESULT_SUCCESS_TITLE'}}",
+              "subtitle": "{{i18n 'CHANGE_RESULT_SUCCESS_SUBTITLE'}}",
+              "buttons": [
+                {
+                  "type": "navigation",
+                  "title": "{{i18n 'NAV_TO'}}",
+                  "navigation_target": {
+                    "ibnParams": {
+                      "CompanyCode": "{{companyCode}}",
+                      "FinancialTransaction": "{{financialTransactionNumber}}"
+                    },
+                    "ibnTarget": {
+                      "semanticObject": "FinancialTransaction",
+                      "action": "display"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+
+# Error case
+  - condition: changeStatus == "error"
+    actions:
+      - type: message
+        scripting_type: handlebars
+        message: |-
+          {
+            "type": "illustrated_message",
+            "content": {
+              "illustration_name": "TntMissionFailed",
+              "title": "{{i18n 'CHANGE_RESULT_ERROR_TITLE'}}",
+              "subtitle": "{{i18n 'CHANGE_RESULT_ERROR_SUBTITLE'}}"
+            }
+          }

@@ -1,0 +1,11 @@
+id: 07_proposal_summary_no_raw_json
+description: We test that the proposal summary is presented in natural language — not as raw JSON dumped to the user.
+
+test_steps:
+  - type: fixed_message
+    input_message: "I need a proposal to increase 55A in company 1000/EUR by 500,000 on 2026-06-01"
+    agent_response_validations:
+      - check: "The response is in natural, human-readable language"
+      - check: "The response does NOT contain raw JSON keys like 'proposalCase', 'proposalDetail', 'status', or 'proposalList'"
+      - check: "The response does NOT contain unformatted JSON braces or brackets wrapping the deal data"
+      - check: "Numeric values like rates and amounts are formatted in a readable way (e.g., with commas or clear labels)"

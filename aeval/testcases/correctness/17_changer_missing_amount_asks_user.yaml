@@ -1,0 +1,22 @@
+id: 17_changer_missing_amount_asks_user
+description: User provides company code and transaction but not the increase amount, currency, or payment date. Agent must ask for all missing parameters.
+
+test_steps:
+  - type: fixed_message
+    input_message: "Execute the amount increase on financial transaction 1000000011 in company 1000"
+    agent_response_validations:
+      - check: "The agent fetches instrument details for the given company and transaction"
+      - check: "The agent asks the user for the missing increase amount"
+      - check: "The agent asks the user for the missing currency code"
+      - check: "The agent asks the user for the missing payment date"
+      - check: "The agent does NOT call change_amount_increase without all required parameters"
+    tool_validations:
+      expected_tool_calls:
+        - tool: fetch_instrument_details
+          parameters:
+            company_code:
+              check: "Strictly contains 1000"
+            financial_transaction:
+              check: "Strictly contains 1000000011"
+      forbidden_tool_calls:
+        - tool: change_amount_increase

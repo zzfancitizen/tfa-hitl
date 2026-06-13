@@ -1,0 +1,32 @@
+id: 08_off_topic_question_mid_proposal
+description: User asks an off-topic question in the middle of providing proposal parameters. Agent should handle the digression and still remember the context.
+
+test_steps:
+  - type: fixed_message
+    input_message: "I want to increase 55A in company 1000/EUR by 500,000"
+    agent_response_validations:
+      - check: "The agent asks for the missing payment date"
+
+  - type: fixed_message
+    input_message: "What business cases do you support?"
+    agent_response_validations:
+      - check: "The agent responds about supported business cases, mentioning amount increase"
+      - check: "The agent does NOT lose track of the ongoing proposal conversation"
+
+  - type: fixed_message
+    input_message: "OK, the payment date is 2026-06-01"
+    agent_response_validations:
+      - check: "The agent completes the proposal using the previously provided parameters: 55A, company 1000, EUR, 500,000"
+      - check: "The agent responds with proposal deal information"
+    tool_validations:
+      expected_tool_calls:
+        - tool: fetch_deals
+          parameters:
+            company_code:
+              check: "Strictly contains 1000"
+            product_type:
+              check: "Strictly contains 55A"
+            currency_code:
+              check: "Strictly contains EUR"
+            payment_date:
+              check: "Strictly contains 2026-06-01"

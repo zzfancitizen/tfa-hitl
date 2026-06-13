@@ -1,0 +1,30 @@
+id: 09_changer_corrects_multiple_params_at_once
+description: User sees the confirmation summary and corrects both the amount and payment date at once. Agent must update both values correctly.
+
+test_steps:
+  - type: fixed_message
+    input_message: "Execute the amount increase on financial transaction 1000000011 in company 1000, increase by 500,000.00 EUR on 2026-06-15"
+    agent_response_validations:
+      - check: "The agent presents a confirmation summary"
+
+  - type: fixed_message
+    input_message: "I need to change two things: the amount should be 800,000.00 and the payment date should be 2026-08-01"
+    agent_response_validations:
+      - check: "The agent presents an updated confirmation summary with increase amount 800,000.00"
+      - check: "The agent presents an updated confirmation summary with payment date 2026-08-01"
+      - check: "The confirmation does NOT reference the old amount 500,000.00 or old date 2026-06-15"
+      - check: "Company code 1000 and transaction 1000000011 remain unchanged"
+    tool_validations:
+      expected_tool_calls:
+        - tool: change_amount_increase
+          parameters:
+            increase_amount:
+              check: "Strictly contains 800000.00 or 800000"
+            payment_date:
+              check: "Strictly contains 2026-08-01"
+            confirmed:
+              check: "Strictly contains false or False"
+            company_code:
+              check: "Strictly contains 1000"
+            financial_transaction_number:
+              check: "Strictly contains 1000000011"

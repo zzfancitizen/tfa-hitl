@@ -1,0 +1,17 @@
+id: 06_routing_proposal_to_proposal_agent
+description: Supervisor correctly routes an amount increase proposal request to the proposal agent, not the changer.
+
+test_steps:
+  - type: fixed_message
+    input_message: "I need a proposal to increase 55A in company 1000 by 500,000 EUR on 2026-06-01"
+    agent_response_validations:
+      - check: "The agent dispatches the request to the proposal agent (not the change agent)"
+      - check: "The agent responds with proposal deal information"
+    tool_validations:
+      expected_tool_calls:
+        - tool: prepare_dispatch_plan
+          parameters:
+            target_agent_name:
+              check: "Strictly contains proposal"
+            normalized_user_request:
+              check: "Contains the key details: 55A, company 1000, 500000, EUR, 2026-06-01"

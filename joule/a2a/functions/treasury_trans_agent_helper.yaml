@@ -1,0 +1,17 @@
+action_groups:
+  - actions:
+      - type: message
+        scripting_type: handlebars
+        message: 
+          type: text
+          content: |-
+            ## {{i18n 'FINTRANS_AGENT_HELPER_TITLE'}}
+
+            {{i18n 'FINTRANS_AGENT_HELPER_DESCRIBE'}}
+
+            - **{{i18n 'FINTRANS_AGENT_HELPER_AMNT_INCREASE'}}**: {{i18n 'FINTRANS_AGENT_HELPER_AMNT_INC_CONTENT'}}
+            - **{{i18n 'FINTRANS_AGENT_HELPER_PREMATURE'}}**: {{i18n 'FINTRANS_AGENT_HELPER_PREMATURE_CONTENT'}}
+
+            {{i18n 'FINTRANS_AGENT_HELPER_LINK'}}
+          markdown: true
+          delay: 5

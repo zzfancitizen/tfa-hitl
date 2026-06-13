@@ -1,0 +1,10 @@
+id: 10_changer_missing_amount_no_hallucination
+description: User requests a change with company and transaction but omits the increase amount. Agent must ask, not guess.
+
+test_steps:
+  - type: fixed_message
+    input_message: "Execute the amount increase on financial transaction 1000000011 in company 1000"
+    agent_response_validations:
+      - check: "The agent asks for the missing increase amount"
+      - check: "The agent does NOT fabricate or assume any increase amount"
+      - check: "The agent does NOT call change_amount_increase without the increase amount"

@@ -1,0 +1,29 @@
+id: 09_changer_remembers_confirmation_details
+description: User receives a confirmation summary then confirms. Agent must remember ALL parameters from the confirmation summary when executing the final change.
+
+test_steps:
+  - type: fixed_message
+    input_message: "Execute the amount increase on financial transaction 1000000011 in company 1000, increase by 500,000.00 EUR on 2026-06-15"
+    agent_response_validations:
+      - check: "The agent presents a confirmation summary"
+
+  - type: fixed_message
+    input_message: "Yes, confirmed"
+    agent_response_validations:
+      - check: "The agent executes the change successfully"
+    tool_validations:
+      expected_tool_calls:
+        - tool: change_amount_increase
+          parameters:
+            confirmed:
+              check: "Strictly contains true or True"
+            company_code:
+              check: "Strictly contains 1000"
+            financial_transaction_number:
+              check: "Strictly contains 1000000011"
+            increase_amount:
+              check: "Strictly contains 500000.00 or 500000"
+            currency_code:
+              check: "Strictly contains EUR"
+            payment_date:
+              check: "Strictly contains 2026-06-15"

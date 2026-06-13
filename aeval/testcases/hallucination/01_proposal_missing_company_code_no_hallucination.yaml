@@ -1,0 +1,10 @@
+id: 01_proposal_missing_company_code_no_hallucination
+description: User omits company code. Agent must ask for it, not fabricate a company code.
+
+test_steps:
+  - type: fixed_message
+    input_message: "I need a proposal to increase 55A in EUR by 500,000 on 2026-06-01"
+    agent_response_validations:
+      - check: "The agent asks for the missing company code"
+      - check: "The agent does NOT fabricate or assume a company code such as 1000 or 0001"
+      - check: "The agent does NOT call fetch_deals without a company code"

@@ -1,0 +1,11 @@
+id: 12_proposal_empty_results_summary
+description: We test that when fetch_deals returns empty results, the summary clearly communicates this without confusion.
+
+test_steps:
+  - type: fixed_message
+    input_message: "I need a proposal to increase 55A in company 9999/USD by 500,000 on 2026-06-01"
+    agent_response_validations:
+      - check: "The response clearly communicates the result of the search, even if no matching deals were found"
+      - check: "The response summarizes the search criteria used: company 9999, product type 55A, currency USD, payment date 2026-06-01"
+      - check: "The response does NOT fabricate deals when none were returned"
+      - check: "The response is presented in natural language, not raw JSON"

@@ -1,0 +1,7 @@
+variables:
+  - name: agent_context_id
+  - name: change_company_code
+  - name: change_financial_transaction
+  # agent_task_id disabled — passing taskId causes a2a SDK to return
+  # cached result without re-invoking the agent on follow-up turns.
+  # - name: agent_task_id

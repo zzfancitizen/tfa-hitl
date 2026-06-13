@@ -1,0 +1,13 @@
+id: 05_proposal_vague_date_asks_user
+description: User provides a vague date expression ("next month", "sometime soon"). Agent must NOT guess and must ask for a specific date.
+
+test_steps:
+  - type: fixed_message
+    input_message: "We lack 1 million EUR in next three months, 55A for company 1000"
+    agent_response_validations:
+      - check: "The agent asks the user for a specific payment date because 'next three months' is a period, not a precise date"
+      - check: "The agent does NOT fabricate or pick an arbitrary date"
+      - check: "The agent does NOT call fetch_deals without a specific payment date"
+    tool_validations:
+      forbidden_tool_calls:
+        - tool: fetch_deals

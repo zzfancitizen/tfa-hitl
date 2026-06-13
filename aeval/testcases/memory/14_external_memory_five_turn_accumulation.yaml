@@ -1,0 +1,44 @@
+id: 14_external_memory_five_turn_accumulation
+description: >
+  Validates that the external memory service correctly persists and retrieves
+  conversation history across five turns. User drip-feeds one parameter per
+  turn. The agent must accumulate all params from the external checkpointer
+  and only call fetch_deals when all mandatory params are present.
+
+test_steps:
+  - type: fixed_message
+    input_message: "I want an amount increase proposal"
+    agent_response_validations:
+      - check: "The agent asks for the missing company code, product type, currency code, and payment date"
+
+  - type: fixed_message
+    input_message: "Company code is 4000"
+    agent_response_validations:
+      - check: "The agent remembers company code 4000 and asks for the remaining product type, currency, and payment date"
+
+  - type: fixed_message
+    input_message: "Product type 55A"
+    agent_response_validations:
+      - check: "The agent remembers company 4000 and product type 55A, asks for currency and payment date"
+
+  - type: fixed_message
+    input_message: "Currency is JPY"
+    agent_response_validations:
+      - check: "The agent remembers company 4000, product type 55A, currency JPY, asks for payment date"
+
+  - type: fixed_message
+    input_message: "Payment date 2026-10-15"
+    agent_response_validations:
+      - check: "The agent responds with a proposal containing deal information"
+    tool_validations:
+      expected_tool_calls:
+        - tool: fetch_deals
+          parameters:
+            company_code:
+              check: "Strictly contains 4000"
+            product_type:
+              check: "Strictly contains 55A"
+            currency_code:
+              check: "Strictly contains JPY"
+            payment_date:
+              check: "Strictly contains 2026-10-15"

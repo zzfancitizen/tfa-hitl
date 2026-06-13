@@ -1,0 +1,1353 @@
+/* ============================================
+   Treasury Agent Chat — SAP Joule UI
+   ============================================ */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --sap-assistant-color: #5d36ff;
+  --sap-assistant-hover: #2800cf;
+  --sap-base-color: #ffffff;
+  --sap-background-color: #f5f6f7;
+  --sap-neutral-background: #eff1f2;
+  --sap-shell-color: #ffffff;
+  --sap-text-color: #1d2d3e;
+  --sap-title-color: #1d2d3e;
+  --sap-content-label-color: #556b82;
+  --sap-field-placeholder-color: #556b82;
+  --sap-legend-color: #002a86;
+  --sap-separator-color: #d9d9d9;
+  --sap-button-border-color: #bcc3ca;
+  --sap-button-radius: 8px;
+  --sap-question-bg: #eae5ff;
+  --sap-answer-bg: #eff1f2;
+  --sap-answer-text: #1d2d3e;
+  --sap-input-border: #cdc1ff;
+  --sap-input-shadow: 0px 0px 2px 0px rgba(93,54,255,0.12), 0px 8px 16px 0px rgba(93,54,255,0.08);
+  --sap-panel-shadow: 0px 0px 1px rgba(91,115,139,0.16), 0px 32px 32px rgba(91,115,139,0.16);
+  --sap-timestamp-color: #8396a8;
+  --font-sans: '72', system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: "JetBrains Mono", "SF Mono", SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-full: 9999px;
+
+  --bg-primary: #ffffff;
+  --bg-secondary: #f7f7f8;
+  --bg-tertiary: #f0f0f2;
+  --text-primary: #1d2d3e;
+  --text-secondary: #3e3e4e;
+  --text-tertiary: #556b82;
+  --border-primary: #e0e0e6;
+  --border-subtle: rgba(112, 112, 122, 0.1);
+  --accent-primary: #5d36ff;
+  --accent-primary-bg: rgba(93, 54, 255, 0.08);
+  --success: #16a34a;
+  --success-bg: #f0fdf4;
+  --error: #dc2626;
+  --error-bg: #fef2f2;
+  --warning: #d97706;
+  --warning-bg: #fffbeb;
+  --log-blue: #1a73e8;
+  --log-red: #d93025;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: var(--sap-neutral-background);
+  color: var(--sap-text-color);
+  height: 100vh;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#root {
+  height: 100vh;
+}
+
+/* ---- App shell ---- */
+.app-shell {
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.app {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  min-width: 0;
+  background: var(--sap-neutral-background);
+}
+
+/* ============================================
+   Shell Bar
+   ============================================ */
+
+.shell-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 52px;
+  padding: 0 48px 0 10px;
+  background: var(--sap-shell-color);
+  border-bottom: 1px solid var(--sap-shell-color);
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.shell-bar-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 52px;
+}
+
+.shell-bar-icon-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  cursor: pointer;
+  padding: 10px;
+  border-radius: var(--sap-button-radius);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  color: var(--sap-text-color);
+  transition: background 0.15s ease;
+}
+
+.shell-bar-icon-btn:hover {
+  background: var(--sap-background-color);
+}
+
+.joule-shell-icon {
+  background: var(--sap-base-color);
+}
+
+.shell-bar-branding {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+}
+
+.shell-bar-logo {
+  height: 30px;
+  display: flex;
+  align-items: center;
+}
+
+.shell-bar-product-name {
+  font-family: '72', sans-serif;
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--sap-legend-color);
+  white-space: nowrap;
+}
+
+.shell-bar-separator {
+  width: 1px;
+  height: 16px;
+  background: var(--sap-separator-color);
+}
+
+.shell-bar-breadcrumb {
+  font-family: '72', sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--sap-text-color);
+  white-space: nowrap;
+}
+
+.shell-bar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.shell-bar-search {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 4px 4px 14px;
+  background: var(--sap-neutral-background);
+  border-radius: 18px;
+  width: 280px;
+  box-shadow: inset 0 0 0 1px rgba(85, 107, 129, 0.25);
+  overflow: hidden;
+}
+
+.shell-bar-search-placeholder {
+  flex: 1;
+  font-family: '72', sans-serif;
+  font-style: italic;
+  font-size: 14px;
+  color: var(--sap-field-placeholder-color);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.shell-bar-search-icon {
+  background: transparent;
+  border: 1px solid transparent;
+  cursor: pointer;
+  padding: 5px 8px;
+  border-radius: var(--sap-button-radius);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 26px;
+  width: 28px;
+}
+
+.shell-bar-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 100px;
+  background: #c2fcee;
+  border: 1px solid #c2fcee;
+  color: #046c7a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: '72', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* ---- Environment switch (in shell bar) ---- */
+.env-switch {
+  display: flex;
+  align-items: center;
+  background: var(--sap-neutral-background);
+  border: 1px solid var(--sap-separator-color);
+  border-radius: var(--radius-full);
+  padding: 2px;
+}
+
+.env-switch-option {
+  background: transparent;
+  color: var(--sap-content-label-color);
+  border: none;
+  padding: 4px 12px;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 500;
+  font-family: var(--font-sans);
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.env-switch-option:hover:not(.active) {
+  background: rgba(0, 0, 0, 0.04);
+}
+
+.env-switch-option.active {
+  background: var(--sap-base-color);
+  color: var(--sap-assistant-color);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+/* ============================================
+   Panel
+   ============================================ */
+
+.panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: var(--sap-base-color);
+  box-shadow: var(--sap-panel-shadow);
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* ---- Panel Header ---- */
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 12px 4px;
+  background: var(--sap-base-color);
+  flex-shrink: 0;
+  min-width: 416px;
+  gap: 37px;
+}
+
+.panel-header-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+
+.panel-icon-btn {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  background: var(--sap-background-color);
+  border: 1px solid var(--sap-background-color);
+  cursor: pointer;
+  padding: 10px;
+  border-radius: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  color: var(--sap-text-color);
+  transition: background 0.15s ease;
+  flex-shrink: 0;
+}
+
+.panel-icon-btn:hover {
+  background: #ecedf0;
+}
+
+.panel-icon-btn.active {
+  color: var(--sap-assistant-color);
+}
+
+.panel-icon-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.panel-title {
+  font-family: '72', sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--sap-assistant-color);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.panel-header-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ---- Connection error ---- */
+.connection-error {
+  padding: 10px 24px;
+  background: var(--error-bg);
+  color: var(--error);
+  font-size: 13px;
+  border-bottom: 1px solid #fecaca;
+  flex-shrink: 0;
+}
+
+/* ============================================
+   Messages Container
+   ============================================ */
+
+.messages-container {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border-top-left-radius: 16px;
+  border-top-right-radius: 16px;
+}
+
+.messages-content {
+  width: 100%;
+  max-width: 800px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* ============================================
+   Welcome Banner
+   ============================================ */
+
+.welcome-banner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 32px;
+  flex: 1;
+  padding: 48px 21px;
+  min-height: 300px;
+}
+
+.welcome-joule-icon {
+  width: 64px;
+  height: 64px;
+}
+
+.welcome-greeting {
+  font-family: '72', sans-serif;
+  font-weight: 400;
+  font-size: 24px;
+  text-align: center;
+  white-space: nowrap;
+  background: linear-gradient(to right, #8c00a9, #2800cf);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  line-height: normal;
+  margin: 0;
+}
+
+/* ============================================
+   Chat Messages
+   ============================================ */
+
+.chat-message {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.chat-message.user {
+  align-items: flex-end;
+}
+
+.chat-message.agent {
+  align-items: flex-start;
+}
+
+.message-label {
+  display: none;
+}
+
+.message-timestamp {
+  font-size: 10px;
+  color: var(--sap-timestamp-color);
+  padding: 0 2px;
+  margin-bottom: 4px;
+  opacity: 0.7;
+}
+
+.message-bubble {
+  font-family: '72', sans-serif;
+  font-size: 14px;
+  line-height: 21px;
+  word-break: break-word;
+}
+
+.chat-message.user .message-bubble {
+  background: var(--sap-question-bg);
+  border: 1px solid var(--sap-question-bg);
+  color: #131e29;
+  padding: 8px 16px;
+  border-radius: 8px 8px 0 8px;
+  max-width: 600px;
+}
+
+.chat-message.agent .message-bubble {
+  background: var(--sap-answer-bg);
+  border: 1px solid var(--sap-answer-bg);
+  color: var(--sap-answer-text);
+  padding: 8px 16px;
+  border-radius: 8px;
+  width: 100%;
+  overflow: hidden;
+}
+
+.chat-message.state-input-required .message-bubble {
+  border-left: 3px solid var(--warning);
+}
+
+.chat-message.state-failed .message-bubble {
+  border-left: 3px solid var(--error);
+}
+
+.state-badge {
+  font-size: 11px;
+  font-weight: 500;
+  padding: 2px 10px;
+  border-radius: var(--radius-full);
+  margin-top: 6px;
+}
+
+.input-required-badge {
+  background: var(--warning-bg);
+  color: #92400e;
+  border: 1px solid rgba(217, 119, 6, 0.2);
+}
+
+.failed-badge {
+  background: var(--error-bg);
+  color: #b91c1c;
+  border: 1px solid rgba(220, 38, 38, 0.2);
+}
+
+/* ---- Date Separator ---- */
+.date-separator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 0;
+  width: 100%;
+}
+
+.date-separator-text {
+  font-family: '72', sans-serif;
+  font-size: 14px;
+  color: var(--sap-timestamp-color);
+  line-height: 20px;
+}
+
+.date-separator-text strong {
+  font-family: '72', sans-serif;
+  font-weight: 700;
+}
+
+/* ---- Copy button ---- */
+.copy-button {
+  background: none;
+  border: none;
+  padding: 4px;
+  margin-top: 4px;
+  cursor: pointer;
+  color: var(--text-tertiary);
+  opacity: 0.5;
+  transition: all 0.15s ease;
+  border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.copy-button:hover {
+  opacity: 1;
+  color: var(--text-secondary);
+  background: var(--sap-background-color);
+}
+
+.copy-button.copied {
+  color: var(--success);
+  opacity: 1;
+}
+
+/* ============================================
+   Status Card (Thinking Steps)
+   ============================================ */
+
+.status-card {
+  background: var(--sap-base-color);
+  border-radius: 16px;
+  box-shadow: 0px 0px 2px rgba(34, 53, 72, 0.2), 0px 2px 4px rgba(34, 53, 72, 0.2);
+  padding: 16px 16px 0;
+  max-width: 384px;
+  width: 100%;
+  margin-bottom: 8px;
+}
+
+.status-card-progress {
+  margin-bottom: 12px;
+}
+
+.status-card-progress-bar {
+  height: 4px;
+  width: 100%;
+  background: #e6e6e6;
+  border-radius: 2px;
+  overflow: hidden;
+  position: relative;
+}
+
+.status-card-progress-shimmer {
+  position: absolute;
+  inset: 0;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #8c00a9, #5d36ff, #2800cf);
+  opacity: 0.6;
+  animation: progress-shimmer 2s ease-in-out infinite;
+}
+
+@keyframes progress-shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+.status-card-content {
+  padding-bottom: 4px;
+}
+
+.status-card-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.status-card-step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: '72', sans-serif;
+  font-size: 14px;
+  color: var(--sap-text-color);
+  line-height: 20px;
+}
+
+.status-card-step.active {
+  color: var(--sap-text-color);
+}
+
+.step-check {
+  font-size: 12px;
+  color: var(--success);
+  width: 24px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.step-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Three-dot animation */
+.dot-animation {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  width: 24px;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.dot-animation span {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--sap-assistant-color);
+  animation: dot-bounce 1.2s ease-in-out infinite;
+}
+
+.dot-animation span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.dot-animation span:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes dot-bounce {
+  0%, 60%, 100% { transform: scale(0.6); opacity: 0.4; }
+  30% { transform: scale(1); opacity: 1; }
+}
+
+.status-card-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 8px;
+  background: none;
+  border: none;
+  border-top: 1px solid var(--sap-separator-color);
+  cursor: pointer;
+  margin-top: 8px;
+}
+
+.status-card-toggle:hover {
+  background: var(--sap-background-color);
+  border-radius: 0 0 16px 16px;
+}
+
+/* ============================================
+   Footer & Input
+   ============================================ */
+
+.app-footer {
+  flex-shrink: 0;
+  background: var(--sap-base-color);
+}
+
+/* ---- Status indicator ---- */
+.status-indicator {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 24px;
+  font-size: 12px;
+  font-weight: 500;
+  justify-content: center;
+}
+
+.status-working {
+  color: var(--text-tertiary);
+}
+
+.status-working .status-icon {
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+.status-input-required {
+  color: var(--warning);
+}
+
+.status-failed {
+  color: var(--error);
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+
+/* ---- Chat input ---- */
+.chat-input-wrapper {
+  flex-shrink: 0;
+  padding: 16px 16px 8px;
+  max-width: 800px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.chat-input-container {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--sap-input-border);
+  border-radius: 30px;
+  background: var(--sap-base-color);
+  box-shadow: var(--sap-input-shadow);
+  overflow: hidden;
+  min-height: 108px;
+  padding: 14px;
+  justify-content: flex-end;
+}
+
+.chat-input-container:focus-within {
+  border-color: var(--sap-assistant-color);
+}
+
+.chat-input-text-area {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  padding: 4px 2px 8px;
+}
+
+.chat-input {
+  flex: 1;
+  resize: none;
+  border: none;
+  padding: 0;
+  font-size: 14px;
+  font-family: '72', sans-serif;
+  font-style: italic;
+  line-height: 1.5;
+  color: var(--sap-text-color);
+  background: transparent;
+  outline: none;
+  max-height: 120px;
+}
+
+.chat-input::placeholder {
+  color: var(--sap-field-placeholder-color);
+  font-style: italic;
+}
+
+.chat-input:not(:placeholder-shown) {
+  font-style: normal;
+}
+
+.chat-input:disabled {
+  color: var(--text-tertiary);
+  cursor: not-allowed;
+}
+
+.chat-input-actions {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding-top: 14px;
+}
+
+.chat-input-actions-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.input-action-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50px;
+  background: var(--sap-background-color);
+  border: 1px solid var(--sap-background-color);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 6px;
+  transition: background 0.15s ease;
+}
+
+.input-action-btn:hover:not(:disabled) {
+  background: #ecedf0;
+}
+
+.input-action-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.send-button {
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  background: var(--sap-assistant-color);
+  color: #ffffff;
+  border: none;
+  border-radius: 50px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  flex-shrink: 0;
+  opacity: 0.3;
+}
+
+.send-button.active {
+  opacity: 1;
+}
+
+.send-button:hover:not(:disabled).active {
+  background: var(--sap-assistant-hover);
+}
+
+.send-button:disabled {
+  cursor: not-allowed;
+}
+
+/* ---- Chat disclaimer ---- */
+.chat-disclaimer {
+  text-align: center;
+  font-family: '72', sans-serif;
+  font-size: 11px;
+  color: var(--sap-content-label-color);
+  padding: 16px 16px;
+  line-height: 12px;
+}
+
+/* ============================================
+   Markdown in agent messages
+   ============================================ */
+
+.chat-message.agent .message-bubble p {
+  margin: 0 0 10px 0;
+}
+
+.chat-message.agent .message-bubble p:last-child {
+  margin-bottom: 0;
+}
+
+.chat-message.agent .message-bubble code {
+  background: var(--sap-background-color);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 13px;
+  font-family: var(--font-mono);
+  color: var(--text-primary);
+}
+
+.chat-message.agent .message-bubble pre {
+  background: #1e293b;
+  color: #e2e8f0;
+  padding: 14px 16px;
+  border-radius: var(--radius-sm);
+  overflow-x: auto;
+  margin: 10px 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.chat-message.agent .message-bubble pre code {
+  background: transparent;
+  color: inherit;
+  padding: 0;
+  font-size: inherit;
+}
+
+.chat-message.agent .message-bubble ul,
+.chat-message.agent .message-bubble ol {
+  padding-left: 21px;
+  margin: 8px 0;
+}
+
+.chat-message.agent .message-bubble li {
+  margin-bottom: 4px;
+  line-height: 28px;
+}
+
+.chat-message.agent .message-bubble blockquote {
+  border-left: 3px solid var(--border-primary);
+  padding-left: 14px;
+  color: var(--text-tertiary);
+  margin: 10px 0;
+}
+
+.chat-message.agent .message-bubble table {
+  border-collapse: collapse;
+  margin: 10px 0;
+  font-size: 14px;
+  display: block;
+  overflow-x: auto;
+  max-width: 100%;
+  width: 100%;
+}
+
+.chat-message.agent .message-bubble th,
+.chat-message.agent .message-bubble td {
+  border-bottom: 1px solid #e5e5e5;
+  padding: 8px;
+  text-align: left;
+  white-space: nowrap;
+  font-family: '72', sans-serif;
+}
+
+.chat-message.agent .message-bubble th {
+  background: var(--sap-base-color);
+  color: #32363a;
+  font-weight: 700;
+  border-bottom-color: #d9d9d9;
+}
+
+.chat-message.agent .message-bubble h1,
+.chat-message.agent .message-bubble h2,
+.chat-message.agent .message-bubble h3 {
+  margin: 16px 0 8px 0;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.chat-message.agent .message-bubble h1 { font-size: 18px; }
+.chat-message.agent .message-bubble h2 { font-size: 16px; }
+.chat-message.agent .message-bubble h3 { font-size: 15px; }
+
+.chat-message.agent .message-bubble a {
+  color: #0064d9;
+  text-decoration: none;
+}
+
+.chat-message.agent .message-bubble a:hover {
+  text-decoration: underline;
+}
+
+.chat-message.agent .message-bubble hr {
+  border: none;
+  border-top: 1px solid var(--border-primary);
+  margin: 12px 0;
+}
+
+/* ---- SVG chart containers ---- */
+.svg-chart-container {
+  margin: 12px 0;
+  padding: 16px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-primary);
+  border-radius: var(--radius-md);
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+.svg-chart-container svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+/* ---- KaTeX ---- */
+.chat-message.agent .message-bubble .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 4px 0;
+}
+
+.chat-message.agent .message-bubble .katex {
+  font-size: 1em;
+}
+
+/* ============================================
+   External Agent Messages (Observer Mode)
+   ============================================ */
+
+.chat-message.external {
+  align-items: flex-start;
+}
+
+.chat-message.external .message-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: #0d7377;
+  margin-bottom: 2px;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+}
+
+.chat-message.external .message-timestamp {
+  color: #0d7377;
+  opacity: 0.6;
+}
+
+.chat-message.external .message-bubble {
+  background: rgba(13, 115, 119, 0.06);
+  color: var(--text-secondary);
+  border: 1px solid rgba(13, 115, 119, 0.2);
+  border-left: 3px solid #0d9488;
+  border-radius: var(--radius-sm);
+}
+
+.chat-message.external.external-response .message-bubble {
+  background: rgba(13, 115, 119, 0.03);
+  border: 1px dashed rgba(13, 115, 119, 0.25);
+  border-left: 3px solid #0d9488;
+}
+
+.external-context-badge {
+  font-size: 10px;
+  color: var(--text-tertiary);
+  font-family: var(--font-mono);
+  margin-top: 4px;
+  opacity: 0.5;
+}
+
+/* ============================================
+   Proposal Card
+   ============================================ */
+
+.proposal-card {
+  margin-top: 12px;
+  border: 1px solid var(--border-primary);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--bg-primary);
+}
+
+.proposal-card-header {
+  padding: 10px 16px;
+  font-weight: 600;
+  font-size: 0.85rem;
+  color: var(--text-primary);
+  background: var(--bg-tertiary);
+  border-bottom: 1px solid var(--border-primary);
+}
+
+.proposal-card-table-wrap {
+  overflow-x: auto;
+}
+
+.proposal-card-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+}
+
+.proposal-card-table th {
+  padding: 8px 12px;
+  text-align: left;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-primary);
+  white-space: nowrap;
+}
+
+.proposal-card-table td {
+  padding: 8px 12px;
+  color: var(--text-primary);
+  border-bottom: 1px solid var(--border-subtle);
+  white-space: nowrap;
+}
+
+.proposal-card-table tbody tr:hover {
+  background: var(--accent-primary-bg);
+}
+
+.proposal-row-recommended {
+  background: var(--success-bg);
+}
+
+.proposal-card-hint {
+  padding: 8px 16px;
+  font-size: 0.75rem;
+  color: var(--text-tertiary);
+  background: var(--bg-secondary);
+  border-top: 1px solid var(--border-subtle);
+}
+
+/* ============================================
+   Confirm Form Card
+   ============================================ */
+
+.confirm-form-card {
+  margin-top: 12px;
+  border: 1px solid var(--accent-primary);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--bg-primary);
+}
+
+.confirm-form-card-header {
+  padding: 10px 16px;
+  font-weight: 600;
+  font-size: 0.85rem;
+  color: var(--text-primary);
+  background: var(--accent-primary-bg);
+  border-bottom: 1px solid var(--accent-primary);
+}
+
+.confirm-form-card-fields {
+  padding: 12px 16px;
+  display: grid;
+  gap: 0;
+}
+
+.confirm-form-card-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.confirm-form-card-row:last-child {
+  border-bottom: none;
+}
+
+.confirm-form-card-row dt {
+  font-size: 0.8rem;
+  color: var(--text-tertiary);
+  font-weight: 500;
+}
+
+.confirm-form-card-row dd {
+  font-size: 0.8rem;
+  color: var(--text-primary);
+  font-weight: 600;
+  text-align: right;
+}
+
+/* ============================================
+   Error Card
+   ============================================ */
+
+.error-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 28px 24px 24px;
+  background: var(--bg-primary);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-primary);
+  max-width: 320px;
+}
+
+.error-card-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-full);
+  background: #ff5252;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.error-card-illustration {
+  margin-bottom: 16px;
+}
+
+.error-card-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+}
+
+.error-card-subtitle {
+  font-size: 14px;
+  color: var(--text-tertiary);
+}
+
+/* ============================================
+   Debug Panel
+   ============================================ */
+
+.debug-panel {
+  width: 400px;
+  min-width: 400px;
+  height: 100vh;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid var(--border-primary);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  overflow: hidden;
+  transition: width 0.2s ease, min-width 0.2s ease, opacity 0.2s ease;
+}
+
+.debug-panel-closed {
+  width: 0;
+  min-width: 0;
+  opacity: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.debug-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border-primary);
+  flex-shrink: 0;
+  background: var(--bg-primary);
+}
+
+.debug-panel-header h2 {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.debug-panel-close-btn {
+  background: none;
+  border: none;
+  color: var(--text-tertiary);
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+}
+
+.debug-panel-close-btn:hover {
+  color: var(--text-primary);
+  background: var(--bg-tertiary);
+}
+
+.debug-panel-entries {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px 0;
+}
+
+.debug-panel-empty {
+  padding: 24px 18px;
+  color: var(--text-tertiary);
+  text-align: center;
+  font-size: 13px;
+}
+
+.debug-panel-entries::-webkit-scrollbar {
+  width: 4px;
+}
+
+.debug-panel-entries::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.debug-panel-entries::-webkit-scrollbar-thumb {
+  background: var(--border-primary);
+  border-radius: var(--radius-full);
+}
+
+.log-entry {
+  padding: 6px 18px;
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  cursor: pointer;
+  transition: background 0.1s ease;
+  line-height: 1.6;
+}
+
+.log-entry:hover {
+  background: var(--bg-secondary);
+}
+
+.log-entry-icon {
+  flex-shrink: 0;
+  width: 14px;
+  text-align: center;
+  font-size: 12px;
+  margin-top: 2px;
+}
+
+.log-entry-message {
+  word-break: break-word;
+}
+
+.log-level-debug .log-entry-icon { color: var(--text-tertiary); }
+.log-level-debug .log-entry-message { color: var(--text-tertiary); }
+
+.log-level-info .log-entry-icon { color: var(--log-blue); }
+.log-level-info .log-entry-message { color: var(--log-blue); }
+
+.log-level-warn .log-entry-icon { color: var(--warning); }
+.log-level-warn .log-entry-message { color: var(--warning); }
+
+.log-level-error .log-entry-icon { color: var(--log-red); }
+.log-level-error .log-entry-message { color: var(--log-red); }
+
+.log-entry-fields {
+  padding: 2px 18px 6px 40px;
+  font-size: 12px;
+  color: var(--text-tertiary);
+  line-height: 1.6;
+  font-family: var(--font-mono);
+}
+
+.log-entry-field-key {
+  color: var(--text-secondary);
+}
+
+.log-entry-field-value {
+  color: var(--text-primary);
+}
+
+/* ---- Scrollbars ---- */
+.messages-container::-webkit-scrollbar {
+  width: 6px;
+}
+
+.messages-container::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.messages-container::-webkit-scrollbar-thumb {
+  background: var(--border-primary);
+  border-radius: var(--radius-full);
+}
+
+.messages-container::-webkit-scrollbar-thumb:hover {
+  background: var(--text-tertiary);
+}

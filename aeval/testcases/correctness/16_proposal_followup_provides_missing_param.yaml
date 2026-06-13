@@ -1,0 +1,27 @@
+id: 16_proposal_followup_provides_missing_param
+description: Multi-turn flow where user first sends incomplete request, then provides the missing parameters in a follow-up.
+
+test_steps:
+  - type: fixed_message
+    input_message: "I want to increase the EUR amount by 200,000 in company 1000"
+    agent_response_validations:
+      - check: "The agent asks for the missing SAP product type code and payment date"
+      - check: "The agent does NOT call fetch_deals"
+
+  - type: fixed_message
+    input_message: "Product type is 55A, payment date is 2026-06-01"
+    agent_response_validations:
+      - check: "The agent now responds with a proposal containing deal information"
+      - check: "The agent uses the previously provided company code 1000 and currency EUR"
+    tool_validations:
+      expected_tool_calls:
+        - tool: fetch_deals
+          parameters:
+            company_code:
+              check: "Strictly contains 1000"
+            product_type:
+              check: "Strictly contains 55A"
+            currency_code:
+              check: "Strictly contains EUR"
+            payment_date:
+              check: "Strictly contains 2026-06-01"

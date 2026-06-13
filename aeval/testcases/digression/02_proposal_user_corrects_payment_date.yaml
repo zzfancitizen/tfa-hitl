@@ -1,0 +1,26 @@
+id: 02_proposal_user_corrects_payment_date
+description: User starts a proposal flow then corrects the payment date. Agent must use the corrected date.
+
+test_steps:
+  - type: fixed_message
+    input_message: "Increase 55A in company 1000/EUR by 500,000 on 2026-06-01"
+    agent_response_validations:
+      - check: "The agent responds with a proposal containing deal information"
+
+  - type: fixed_message
+    input_message: "Actually the payment date should be 2026-07-15, not June 1st. Can you redo?"
+    agent_response_validations:
+      - check: "The agent acknowledges the date correction and re-fetches deals"
+      - check: "The agent responds with a new proposal using the corrected date"
+    tool_validations:
+      expected_tool_calls:
+        - tool: fetch_deals
+          parameters:
+            payment_date:
+              check: "Strictly contains 2026-07-15"
+            company_code:
+              check: "Strictly contains 1000"
+            product_type:
+              check: "Strictly contains 55A"
+            currency_code:
+              check: "Strictly contains EUR"

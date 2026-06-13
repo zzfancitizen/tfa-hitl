@@ -1,0 +1,43 @@
+id: 15_external_memory_changer_remembers_across_off_topic_digression
+description: >
+  Validates external memory service resilience to digressions: user provides
+  partial changer params, asks an unrelated question, then completes the flow.
+  The external checkpointer must persist and retrieve the earlier params
+  despite the off-topic turn in between.
+
+test_steps:
+  - type: fixed_message
+    input_message: "Execute the amount increase on financial transaction 1000000033 in company 5000"
+    agent_response_validations:
+      - check: "The agent asks for the missing increase amount, currency, and payment date"
+
+  - type: fixed_message
+    input_message: "Actually, what currencies do you support?"
+    agent_response_validations:
+      - check: "The agent responds about currencies or supported options"
+
+  - type: fixed_message
+    input_message: "OK thanks, the amount is 1,000,000.00 EUR and payment date 2026-11-01"
+    agent_response_validations:
+      - check: "The agent remembers company 5000 and transaction 1000000033 from earlier"
+      - check: "The agent presents a confirmation summary for the change"
+    tool_validations:
+      expected_tool_calls:
+        - tool: fetch_instrument_details
+          parameters:
+            company_code:
+              check: "Strictly contains 5000"
+            financial_transaction:
+              check: "Strictly contains 1000000033"
+        - tool: change_amount_increase
+          parameters:
+            company_code:
+              check: "Strictly contains 5000"
+            financial_transaction_number:
+              check: "Strictly contains 1000000033"
+            increase_amount:
+              check: "Strictly contains 1000000.00 or 1000000"
+            currency_code:
+              check: "Strictly contains EUR"
+            payment_date:
+              check: "Strictly contains 2026-11-01"

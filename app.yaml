@@ -1,0 +1,106 @@
+apiVersion: workload.appfnd.sap/v1
+kind: Agent
+metadata:
+  name: treasury-transaction-agent-v1
+  namespace: treasury-transaction-agent-v1
+spec:
+  requires:
+    - name: cc3-708-trm
+      service: destination
+      plan: lite
+  replicas: 1
+  container:
+    buildPath: .
+    port: 5000
+    livenessProbe:
+      httpGet:
+        path: /health
+        port: 5000
+      initialDelaySeconds: 30
+      periodSeconds: 10
+      timeoutSeconds: 5
+      failureThreshold: 3
+    readinessProbe:
+      httpGet:
+        path: /ready
+        port: 5000
+      initialDelaySeconds: 10
+      periodSeconds: 5
+      timeoutSeconds: 5
+      failureThreshold: 3
+    env:
+      - name: ODATA_PROXY_URL
+        value: http://appfnd-destination-proxy.app-fnd-managed
+      - name: ODATA_DESTINATION
+        value: cc3-708-trm
+      - name: MEMORY_PLUGIN
+        value: "agent_memory"        
+      - name: AGENT_MEMORY_ENABLED
+        value: "true"
+      - name: AGENT_MEMORY_BASE_URL
+        value: "https://agent-memory-preview.cfapps.eu12.hana.ondemand.com"
+      - name: AGENT_MEMORY_TOKEN_URL
+        value: "https://agentmemory-as-a-service.authentication.eu12.hana.ondemand.com/oauth/token"
+      - name: AGENT_MEMORY_CLIENT_ID
+        valueFrom:
+          secretKeyRef:
+            name: agent-memory-credentials
+            key: clientid
+      - name: AGENT_MEMORY_CLIENT_SECRET
+        valueFrom:
+          secretKeyRef:
+            name: agent-memory-credentials
+            key: clientsecret
+      - name: SAP_METERING_ENTITY_ID
+        value: "AI-LPR381-STEP-0006-26Q3"
+      - name: APPFND_CLD_SYSTEM_ROLE
+        value: "AIAG_FIN_TREA_FIN"
+      - name: METERING_ENFORCE_ENV
+        value: "true"
+      - name: DATA_ACCESS_PLUGIN
+        value: "mcp"
+      - name: DESTINATION_CLIENT_ID
+        value: "sb-clonea87b8c68dd1641a489be70ee364e918d!b1596003|destination-xsappname!b9"
+      - name: DESTINATION_CLIENT_SECRET
+        value: "9d58b2bf-c4d1-435c-ae30-242bf0ecac2d$lIb7tKco3jEynWwCQxKOQhOMItaKLJF2dZqCWSOt7VU="
+      - name: DESTINATION_AUTH_URL
+        value: "https://fsm-codebasedagents-eu12-154233.authentication.eu12.hana.ondemand.com"
+      - name: DESTINATION_BASE_URL
+        value: "https://destination-configuration.cfapps.eu12.hana.ondemand.com"
+      - name: AGENT_ID
+        value: "treasury-transaction-agent"
+      - name: DEFAULT_INVOKER_ID
+        value: "a2a-user-treasury-transaction-agent"         
+  resources:
+    requests:
+      memory: "512Mi"
+      cpu: "100m"
+    limits:
+      memory: "1Gi"
+      cpu: "500m"
+  service:
+    apiAuth:
+      path: /*
+      type: no_auth
+  models:
+  - executableId: aws-bedrock
+    name: anthropic--claude-4.7-opus
+    version: latest
+  - executableId: aws-bedrock
+    name: anthropic--claude-4.6-sonnet
+    version: latest
+  - executableId: aws-bedrock
+    name: anthropic--claude-4.6-opus
+    version: latest
+  - executableId: aws-bedrock
+    name: anthropic--claude-4.5-haiku
+    version: latest
+  servers:
+  - id: fd491d64-5723-4f17-892d-d61c444b3a8a
+    name: TreaFinMCP_V2
+    enabled: true
+    destination: MCP_HUB
+  - id: 3447f5ec-4c9f-4f0b-a213-2047cd8ea803
+    name: TreaFinMCP_V4
+    enabled: true
+    destination: MCP_HUB

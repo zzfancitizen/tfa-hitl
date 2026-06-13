@@ -1,0 +1,29 @@
+id: 16_external_memory_proposal_corrected_value_persists
+description: >
+  Validates that when a user corrects a previously provided parameter,
+  the external memory service stores the corrected value and does NOT
+  reuse the original. Tests that the AgentMemoryCheckpointer overwrites
+  stale context with updated conversation state.
+
+test_steps:
+  - type: fixed_message
+    input_message: "I need a proposal to increase 55A in company 1000/EUR by 500,000 on 2026-06-01"
+    agent_response_validations:
+      - check: "The agent responds with a proposal containing deal information for company 1000"
+
+  - type: fixed_message
+    input_message: "Actually, change the company code to 6000 and redo the proposal"
+    agent_response_validations:
+      - check: "The agent responds with a proposal for company 6000, not 1000"
+    tool_validations:
+      expected_tool_calls:
+        - tool: fetch_deals
+          parameters:
+            company_code:
+              check: "Strictly contains 6000"
+            product_type:
+              check: "Strictly contains 55A"
+            currency_code:
+              check: "Strictly contains EUR"
+            payment_date:
+              check: "Strictly contains 2026-06-01"

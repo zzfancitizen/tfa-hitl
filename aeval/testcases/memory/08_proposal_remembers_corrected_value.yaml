@@ -1,0 +1,31 @@
+id: 08_proposal_remembers_corrected_value
+description: User provides a parameter, then corrects it. Agent must remember the CORRECTED value, not the original.
+
+test_steps:
+  - type: fixed_message
+    input_message: "Increase 55A in company 1000/EUR by 500,000 on 2026-06-01"
+    agent_response_validations:
+      - check: "The agent responds with a proposal"
+
+  - type: fixed_message
+    input_message: "Sorry, the company code should be 2000 not 1000. Please redo."
+    agent_response_validations:
+      - check: "The agent re-fetches deals with the corrected company code 2000"
+
+  - type: fixed_message
+    input_message: "Now increase the amount to 750,000. Keep everything else the same."
+    agent_response_validations:
+      - check: "The agent uses company code 2000 (the corrected value, not the original 1000)"
+      - check: "The agent uses 55A, EUR, and 2026-06-01 from the earlier context"
+    tool_validations:
+      expected_tool_calls:
+        - tool: fetch_deals
+          parameters:
+            company_code:
+              check: "Strictly contains 2000"
+            product_type:
+              check: "Strictly contains 55A"
+            currency_code:
+              check: "Strictly contains EUR"
+            payment_date:
+              check: "Strictly contains 2026-06-01"

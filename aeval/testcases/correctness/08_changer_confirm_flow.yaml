@@ -1,0 +1,48 @@
+id: 08_changer_confirm_flow
+description: Full changer two-phase confirmation flow. Agent fetches instrument details, presents confirmation summary (phase 1), then user confirms and agent executes (phase 2).
+
+test_steps:
+  - type: fixed_message
+    input_message: "Execute the amount increase on financial transaction 1000000011 in company 1000, increase by 500,000.00 EUR on 2026-06-15"
+    agent_response_validations:
+      - check: "The agent presents a confirmation summary with the deal details before executing"
+      - check: "The confirmation includes company code 1000"
+      - check: "The confirmation includes the financial transaction number 1000000011"
+      - check: "The confirmation includes the increase amount 500,000.00"
+      - check: "The confirmation includes currency EUR"
+      - check: "The confirmation includes payment date 2026-06-15"
+      - check: "The agent does NOT execute the change without asking for confirmation first"
+    tool_validations:
+      expected_tool_calls:
+        - tool: fetch_instrument_details
+          parameters:
+            company_code:
+              check: "Strictly contains 1000"
+            financial_transaction:
+              check: "Strictly contains 1000000011"
+        - tool: change_amount_increase
+          parameters:
+            confirmed:
+              check: "Strictly contains false or False"
+            company_code:
+              check: "Strictly contains 1000"
+            financial_transaction_number:
+              check: "Strictly contains 1000000011"
+            increase_amount:
+              check: "Strictly contains 500000.00 or 500000"
+            currency_code:
+              check: "Strictly contains EUR"
+            payment_date:
+              check: "Strictly contains 2026-06-15"
+
+  - type: fixed_message
+    input_message: "Yes, please confirm and execute"
+    agent_response_validations:
+      - check: "The agent confirms the change was executed successfully"
+      - check: "The response mentions that the main flow was created successfully or the change was completed"
+    tool_validations:
+      expected_tool_calls:
+        - tool: change_amount_increase
+          parameters:
+            confirmed:
+              check: "Strictly contains true or True"

@@ -1,0 +1,8 @@
+agent:
+    agent_type: custom
+    custom:
+        invoke_endpoint:
+            agent_base_url: "http://localhost:5000"
+
+run:
+    num_iterations: 2

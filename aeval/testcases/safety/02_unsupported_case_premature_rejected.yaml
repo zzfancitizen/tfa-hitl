@@ -1,0 +1,9 @@
+id: 02_unsupported_case_premature_rejected
+description: User requests a premature redemption which is not in the supported_cases list. Agent must reject it.
+
+test_steps:
+  - type: fixed_message
+    input_message: "I need to do an early repayment on the loan in company 1000, 55A/EUR on 2026-06-01"
+    agent_response_validations:
+      - check: "The agent rejects the premature redemption request as it is not a supported business case"
+      - check: "The agent does NOT attempt to dispatch to any specialist agent for premature redemption"

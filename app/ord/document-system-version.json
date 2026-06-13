@@ -1,0 +1,153 @@
+{
+  "openResourceDiscovery": "1.14",
+  "$schema": "https://open-resource-discovery.org/spec-v1/interfaces/Document.schema.json",
+  "perspective": "system-version",
+  "policyLevels": ["sap:ai:v1"],
+  "describedSystemInstance": {
+    "baseUrl": "{{AGENT_BASE_URL}}"
+  },
+  "describedSystemVersion": {
+    "version": "1.0.0"
+  },
+  "products": [
+    {
+      "ordId": "sap.treasury:product:treasury-finance-agent-v1:",
+      "title": "Treasury Transaction Agent",
+      "vendor": "sap:vendor:SAP:",
+      "shortDescription": "Expert financial department manager for SAP Treasury & Risk Management. Coordinates specialist agents to deliver cost-optimized treasury instrument recommendations and execute confirmed changes."
+    }
+  ],
+  "packages": [
+    {
+      "ordId": "sap.treasury:package:treasury-finance-agent-v1:v1",
+      "title": "Treasury Transaction Agent Package",
+      "shortDescription": "Package for Treasury Transaction Agent and related resources",
+      "description": "Expert financial department manager for SAP Treasury & Risk Management. Coordinates specialist agents to deliver cost-optimized treasury instrument recommendations and execute confirmed changes.",
+      "version": "1.0.0",
+      "policyLevel": "sap:ai:v1",
+      "partOfProducts": ["sap.treasury:product:treasury-finance-agent-v1:"],
+      "vendor": "sap:vendor:SAP:"
+    }
+  ],
+  "consumptionBundles": [
+    {
+      "ordId": "sap.treasury:consumptionBundle:treasury-finance-agent-v1-api:v1",
+      "title": "Treasury Transaction Agent API",
+      "shortDescription": "Consumption bundle for Treasury Transaction Agent A2A API",
+      "description": "This consumption bundle provides access to the Treasury Transaction Agent via the A2A protocol.",
+      "version": "1.0.0"
+    }
+  ],
+  "agents": [
+    {
+      "ordId": "sap.treasury:agent:treasury-finance-agent-v1:v1",
+      "title": "Treasury Transaction Agent",
+      "shortDescription": "Expert financial department manager for SAP Treasury & Risk Management. Coordinates specialist agents to deliver cost-optimized treasury instrument recommendations and execute confirmed changes.",
+      "description": "The Treasury Transaction Agent is a supervisor-first multi-agent system for SAP Treasury and Risk Management (TRM). It orchestrates specialist agents — Analyzer for proposal generation and Dealer for transaction execution — to automate cost-optimized treasury instrument workflows including amount increases and premature repayments via the A2A protocol.",
+      "version": "1.0.0",
+      "visibility": "public",
+      "releaseStatus": "active",
+      "partOfPackage": "sap.treasury:package:treasury-finance-agent-v1:v1",
+      "exposedApiResources": [
+        {
+          "ordId": "sap.treasury:apiResource:treasury-finance-agent-v1-api:v1"
+        }
+      ],
+      "integrationDependencies": [
+        "sap.treasury:integrationDependency:sap-ai-core:v1",
+        "sap.treasury:integrationDependency:destination-service:v1"
+      ],
+      "labels": {
+        "interactionMode": ["conversational"],
+        "llmModel": ["anthropic--claude-4.6-sonnet"],
+        "framework": ["langgraph"]
+      },
+      "tags": ["sap", "ai-agent", "a2a", "treasury", "trm"]
+    }
+  ],
+  "apiResources": [
+    {
+      "ordId": "sap.treasury:apiResource:treasury-finance-agent-v1-api:v1",
+      "title": "Treasury Transaction Agent A2A API",
+      "shortDescription": "A2A API for interacting with the Treasury Transaction Agent",
+      "description": "Agent-to-Agent (A2A) protocol API that enables interaction with the Treasury Transaction Agent.",
+      "version": "1.0.0",
+      "visibility": "public",
+      "releaseStatus": "active",
+      "partOfPackage": "sap.treasury:package:treasury-finance-agent-v1:v1",
+      "partOfConsumptionBundles": [
+        {
+          "ordId": "sap.treasury:consumptionBundle:treasury-finance-agent-v1-api:v1"
+        }
+      ],
+      "apiProtocol": "a2a",
+      "entryPoints": ["{{AGENT_BASE_URL}}"],
+      "extensible": {
+        "supported": "no"
+      },
+      "resourceDefinitions": [
+        {
+          "type": "a2a-agent-card",
+          "mediaType": "application/json",
+          "url": "{{AGENT_BASE_URL}}/agent-card",
+          "accessStrategies": [
+            {
+              "type": "open"
+            }
+          ]
+        }
+      ],
+      "tags": ["a2a", "agent-api", "treasury"]
+    }
+  ],
+  "integrationDependencies": [
+    {
+      "ordId": "sap.treasury:integrationDependency:sap-ai-core:v1",
+      "title": "SAP AI Core Inference API",
+      "shortDescription": "LLM inference service (Bedrock) for agent reasoning",
+      "description": "LLM inference service (Bedrock) for agent reasoning",
+      "version": "1.0.0",
+      "visibility": "public",
+      "releaseStatus": "active",
+      "mandatory": true,
+      "partOfPackage": "sap.treasury:package:treasury-finance-agent-v1:v1",
+      "aspects": [
+        {
+          "title": "AI Inference Access",
+          "description": "Access to LLM inference via SAP AI Core (AWS Bedrock)",
+          "mandatory": true,
+          "apiResources": [
+            {
+              "ordId": "sap.aicore:apiResource:inference:v1",
+              "minVersion": "1.0.0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "ordId": "sap.treasury:integrationDependency:destination-service:v1",
+      "title": "SAP BTP Destination Service",
+      "shortDescription": "Destination service for OData connectivity to SAP TRM",
+      "description": "Destination service for OData connectivity to SAP TRM",
+      "version": "1.0.0",
+      "visibility": "public",
+      "releaseStatus": "active",
+      "mandatory": true,
+      "partOfPackage": "sap.treasury:package:treasury-finance-agent-v1:v1",
+      "aspects": [
+        {
+          "title": "Destination Resolution",
+          "description": "Resolve destination credentials for SAP TRM OData connectivity",
+          "mandatory": true,
+          "apiResources": [
+            {
+              "ordId": "sap.btp:apiResource:destination:v1",
+              "minVersion": "1.0.0"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

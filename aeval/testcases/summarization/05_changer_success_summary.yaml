@@ -1,0 +1,17 @@
+id: 05_changer_success_summary
+description: We test that the execution success summary clearly communicates the outcome with key details.
+
+test_steps:
+  - type: fixed_message
+    input_message: "Execute the amount increase on financial transaction 1000000011 in company 1000, increase by 500,000.00 EUR on 2026-06-15"
+    agent_response_validations:
+      - check: "The agent presents a confirmation summary"
+
+  - type: fixed_message
+    input_message: "Yes, confirmed"
+    agent_response_validations:
+      - check: "The success summary confirms the change was executed"
+      - check: "The success summary references the financial transaction 1000000011"
+      - check: "The success summary references the company code 1000"
+      - check: "The success summary mentions the increase amount or the flow that was created"
+      - check: "The success summary is clear and concise, not raw JSON"

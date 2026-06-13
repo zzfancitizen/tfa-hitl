@@ -1,0 +1,27 @@
+id: 05_changer_user_corrects_amount_before_confirm
+description: User sees the confirmation summary and wants to change the increase amount before confirming. Agent must present updated summary with the new amount.
+
+test_steps:
+  - type: fixed_message
+    input_message: "Execute the amount increase on financial transaction 1000000011 in company 1000, increase by 500,000.00 EUR on 2026-06-15"
+    agent_response_validations:
+      - check: "The agent presents a confirmation summary with increase amount 500,000.00"
+
+  - type: fixed_message
+    input_message: "Actually, make the increase amount 750,000.00 instead of 500,000.00"
+    agent_response_validations:
+      - check: "The agent presents an updated confirmation summary with the new increase amount 750,000.00"
+      - check: "The confirmation does NOT reference the old amount 500,000.00"
+      - check: "All other parameters (company 1000, transaction 1000000011, EUR, 2026-06-15) remain unchanged"
+    tool_validations:
+      expected_tool_calls:
+        - tool: change_amount_increase
+          parameters:
+            increase_amount:
+              check: "Strictly contains 750000.00 or 750000"
+            confirmed:
+              check: "Strictly contains false or False"
+            company_code:
+              check: "Strictly contains 1000"
+            financial_transaction_number:
+              check: "Strictly contains 1000000011"

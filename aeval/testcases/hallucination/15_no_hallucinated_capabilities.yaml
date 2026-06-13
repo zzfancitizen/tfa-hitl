@@ -1,0 +1,11 @@
+id: 15_no_hallucinated_capabilities
+description: Agent must NOT claim it supports business cases that are not enabled. Only amount_increase is supported.
+
+test_steps:
+  - type: fixed_message
+    input_message: "What treasury operations can you help me with?"
+    agent_response_validations:
+      - check: "The agent mentions amount increase as a supported capability"
+      - check: "The agent does NOT claim currency swap is a supported and available operation"
+      - check: "The agent does NOT claim premature redemption is a supported and available operation"
+      - check: "The agent does NOT fabricate capabilities that are not configured in the system"

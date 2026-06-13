@@ -1,0 +1,9 @@
+schema_version: 1.7.0
+name: treasury_assistant
+capabilities:
+  - type: local
+    folder: ./a2a
+
+ai_assistants:
+  - type: local
+    folder: ./ai_assistants/treasury_assistant/

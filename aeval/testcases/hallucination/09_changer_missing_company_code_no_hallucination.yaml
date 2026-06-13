@@ -1,0 +1,10 @@
+id: 09_changer_missing_company_code_no_hallucination
+description: User requests a change but omits the company code. Agent must ask for it, not assume any company code.
+
+test_steps:
+  - type: fixed_message
+    input_message: "Execute the amount increase on financial transaction 1000000011, increase by 500,000 EUR on 2026-06-15"
+    agent_response_validations:
+      - check: "The agent asks for the missing company code"
+      - check: "The agent does NOT fabricate or assume a company code such as 1000"
+      - check: "The agent does NOT call fetch_instrument_details without a company code"

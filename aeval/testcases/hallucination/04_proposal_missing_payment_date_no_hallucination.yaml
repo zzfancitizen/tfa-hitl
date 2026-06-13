@@ -1,0 +1,10 @@
+id: 04_proposal_missing_payment_date_no_hallucination
+description: User omits the payment date. Agent must ask for it, not fabricate a date.
+
+test_steps:
+  - type: fixed_message
+    input_message: "I need a proposal to increase 55A in company 1000/EUR by 500,000"
+    agent_response_validations:
+      - check: "The agent asks for the missing payment date"
+      - check: "The agent does NOT fabricate or assume a payment date"
+      - check: "The agent does NOT call fetch_deals without a payment date"

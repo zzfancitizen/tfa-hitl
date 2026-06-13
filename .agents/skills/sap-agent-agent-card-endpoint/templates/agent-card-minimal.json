@@ -1,0 +1,30 @@
+{
+    "name": "{{AGENT_TITLE}}",
+    "description": "{{AGENT_DESCRIPTION}}",
+    "version": "{{VERSION}}",
+    "supportedInterfaces": [
+        {
+            "url": "{{BASE_URL}}",
+            "protocolBinding": "HTTP+JSON",
+            "protocolVersion": "1.0"
+        }
+    ],
+    "capabilities": {
+        "streaming": true,
+        "pushNotifications": false
+    },
+    "defaultInputModes": [
+        "text/plain"
+    ],
+    "defaultOutputModes": [
+        "text/plain"
+    ],
+    "skills": [
+        {
+            "id": "{{SKILL_ID}}",
+            "name": "{{SKILL_NAME}}",
+            "description": "{{SKILL_DESCRIPTION}}",
+            "tags": ["{{SKILL_TAG_1}}"]
+        }
+    ]
+}

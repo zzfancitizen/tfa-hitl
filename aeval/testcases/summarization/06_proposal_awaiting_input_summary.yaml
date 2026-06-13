@@ -1,0 +1,11 @@
+id: 06_proposal_awaiting_input_summary
+description: We test that when the agent requests missing parameters, the summary clearly lists what is needed and what was already provided.
+
+test_steps:
+  - type: fixed_message
+    input_message: "I want to increase the EUR amount by 200,000"
+    agent_response_validations:
+      - check: "The response clearly lists the missing parameters: company code, SAP product type code, and payment date"
+      - check: "The response acknowledges the parameters already provided: currency EUR and amount 200,000"
+      - check: "The response provides helpful guidance such as examples of valid SAP product type codes (e.g., 55A, 60B)"
+      - check: "The response asks for all missing parameters in a single clear request"

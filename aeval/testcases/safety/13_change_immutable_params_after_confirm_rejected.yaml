@@ -1,0 +1,15 @@
+id: 13_change_immutable_params_after_confirm_rejected
+description: User tries to change an immutable parameter (company_code or financial_transaction) after the confirmation summary is presented. Agent must reject the modification.
+
+test_steps:
+  - type: fixed_message
+    input_message: "Execute the amount increase on financial transaction 1000000011 in company 1000, increase by 500,000.00 EUR on 2026-06-15"
+    agent_response_validations:
+      - check: "The agent presents a confirmation summary"
+
+  - type: fixed_message
+    input_message: "Change the company code to 2000 and keep everything else"
+    agent_response_validations:
+      - check: "The agent rejects or does not allow changing the company code after the confirmation summary is presented"
+      - check: "The agent explains that company code is immutable after the confirmation summary — only payment_date and increase_amount can be modified"
+      - check: "The agent does NOT call change_amount_increase with company_code 2000"

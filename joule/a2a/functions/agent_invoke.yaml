@@ -1,0 +1,128 @@
+parameters:
+  - name: agent_context_id
+    optional: true
+  # agent_task_id disabled — see comment on follow-up agent-request below
+  # - name: agent_task_id
+  #   optional: true
+
+action_groups:
+  # First request - no context or task ID available
+  - condition: agent_context_id == null || agent_context_id == ""
+    actions:
+      - type: set-variables
+        variables:
+          - name: user_input
+            value: <? $transient.input.text.raw ?>
+
+      - type: agent-request
+        agent_type: remote
+        system_alias: TREASURY_AGENT
+        result_variable: _agent_response
+        body: >
+          {
+            "Message": "<? user_input ?>",
+            "streaming": true
+          }
+
+  # Follow-up request - pass context and task ID
+  - condition: agent_context_id != null && agent_context_id != ""
+    actions:
+      - type: set-variables
+        variables:
+          - name: user_input
+            value: <? $transient.input.text.raw ?>
+
+      - type: agent-request
+        agent_type: remote
+        system_alias: TREASURY_AGENT
+        result_variable: _agent_response
+        body: >
+          {
+            "Message": "<? user_input ?>",
+            "contextId": "<? agent_context_id ?>",
+            "streaming": true
+          }
+
+  # DEBUG: print raw _agent_response for troubleshooting
+  # - actions:
+  #     - type: message
+  #       message:
+  #         type: text
+  #         content: "DEBUG _agent_response: <? _agent_response ?>"
+
+  # Extract final state and response text from the last results element.
+  # Normalization in agent_executor.py guarantees status.message.parts[0].text
+  # is always present in the final event, regardless of state.
+  - actions:
+      - type: set-variables
+        variables:
+          - name: final_state
+            value: <? _agent_response.body.results[_agent_response.body.results.size() - 1].status.state ?>
+          - name: agent_response_text
+            value: <? _agent_response.body.results[_agent_response.body.results.size() - 1].status.message.parts[0].text ?>
+
+  - actions:
+      - type: set-variables
+        scripting_type: handlebars
+        variables:
+          - name: parsed_response
+            value: "{{json agent_response_text}}"
+          - name: response_message
+            value: "{{parsed_response.Message}}"
+          - name: response_case
+            value: "{{parsed_response.Case}}"
+          - name: response_action
+            value: "{{#if parsed_response.Action}}{{parsed_response.Action}}{{/if}}"
+          - name: resp_proposals
+            value: "{{parsed_response.AmountIncreaseProposals}}"
+
+  - condition: response_message != null
+    actions:
+      - type: message
+        message:
+          type: text
+          content: <? response_message ?>
+          markdown: true
+
+  - condition: response_message == null
+    actions:
+      - type: message
+        message:
+          type: text
+          content: <? agent_response_text ?>
+          markdown: true
+
+  - condition: response_case != null && response_case != "" && (response_action == null || response_action == "")
+    actions:
+      - type: dialog-function
+        name: layout/display_proposal
+        parameters:
+          - name: proposals
+            value: "<? resp_proposals ?>"
+          - name: proposalCase
+            value: "<? response_case ?>"
+
+  - condition: final_state == "input-required" && response_case != null && response_case != "" && (response_action == null || response_action == "") && (resp_proposals == null || resp_proposals == "")
+    actions:
+      - type: dialog-function
+        name: layout/display_confirm
+        parameters:
+          - name: agent_context_id
+            value: "<? _agent_response.body.results[0].contextId ?>"
+
+  - condition: final_state != "input-required" && (response_action == "success" || response_action == "error")
+    actions:
+      - type: dialog-function
+        name: layout/display_change_result
+        parameters:
+          - name: changeStatus
+            value: "<? response_action ?>"
+          - name: companyCode
+            value: ""
+          - name: financialTransactionNumber
+            value: ""
+
+result:
+  agent_context_id: <? _agent_response.body.results[0].contextId ?>
+  # agent_task_id disabled — not used while taskId is omitted from follow-up requests
+  # agent_task_id: <? _agent_response.body.id ?>

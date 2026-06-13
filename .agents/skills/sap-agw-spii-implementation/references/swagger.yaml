@@ -1,0 +1,1694 @@
+openapi: 3.0.3
+info:
+  title: UCL Service Provider Integration Interface (SPII)
+  description: |-
+    This document describes the SPII Tenant Mapping API that can be implemented by a formation participant that wants to recieve SPII notifications about other participants in the formation.
+    
+    For more information about UCL's SPII Engine see [SPII Engine Workflow](https://pages.github.tools.sap/atom-cfs/atom-docs/docs/product-concepts/customer-landscape/spii/spii-engine/)
+    
+    For more information how to implement correctly the SPII Tenant Mapping API see [SPII Implementation Best Practices](https://pages.github.tools.sap/atom-cfs/atom-docs/docs/product-concepts/customer-landscape/spii/spii-impl-best-practices/) and the [SPII Reference Implementation](https://github.tools.sap/ucl/spii-reference-implementation).
+    
+    Two kind of mechanisms for the API that are currently supported by UCL are described in the document below:
+      - sync
+      - async
+
+    The mechanism (sync or async) is chosen in design time and cannot be mixed and matched. This means that if you chose your API to be async, you always need to return status asynchronously on the "Hosted and Implemented by UCL, called by you (the Application Provider)" below.
+    Similarly, if you chose your API to be sync you the state is derived from the response response body.
+
+    **NOTE:** If you are using the [V2 of the Tenant Mapping API](https://ucl-v2-tenant-mapping-swagger.cfapps.stagingaws.hanavlab.ondemand.com), you can migrate to the current V3 by following the [SPII v2 to v3 Migration Guide](https://pages.github.tools.sap/ucl/stakeholders-documentation/docs/whats-new/spii/spii-v2-to-v3/).
+  contact:
+    email: dimitar.petrov@sap.com
+  version: 3.0.0
+externalDocs:
+  description: Service Provider Integration Interface (SPII)
+  url: https://pages.github.tools.sap/atom-cfs/atom-docs/docs/product-concepts/customer-landscape/spii/
+tags:
+  - name: Hosted and Implemented by you (the Application Provider), called by UCL
+    description: The Tenant Mapping API interface for recieving SPII notifications. Implemented by the formation participant and called by UCL on formation changes.
+  - name: Hosted and Implemented by UCL, called by you (the Application Provider)
+    description: Status API implemented by UCL where the SPII notification reciever can report status for asynchronous tenant mapping notifications. Implemented by UCL and called by the formation participant in case of asynchronous Tenant Mapping implementation.
+paths:
+  /v1/tenantMappings/{tenantId}:
+    patch:
+      tags:
+        - Hosted and Implemented by you (the Application Provider), called by UCL
+      summary: SPII notification for assign/unassign of another participant.
+      description: |- 
+        SPII Tenant Mapping notification for assign/unassign of another participant in a formation with you.
+
+        The API should be secured via mTLS and should trust UCL's client certificate according to the **"sap:cmp-mtls:v1"** access strategy.
+        More information about **"sap:cmp-mtls:v1"** access strategy can be found in [SAP CMP mTLS Access Strategy (v1.0)](https://pages.github.tools.sap/CentralEngineering/open-resource-discovery-specification/spec-extensions/access-strategies/sap-cmp-mtls-v1)
+        
+        **NOTE:** The implementation should be idempotent, it is possible to recieve duplicate notifications for a formation assignment/unassignment.
+        Make sure to handle that case gracefully and do not fail.
+
+        For more information how to implement correctly the SPII Tenant Mapping API see [SPII Implementation Best Practices](https://pages.github.tools.sap/atom-cfs/atom-docs/docs/product-concepts/customer-landscape/spii/spii-impl-best-practices/) and the [SPII Reference Implementation](https://github.tools.sap/ucl/spii-reference-implementation).
+      operationId: singleAssignementNotification
+      parameters:
+        - name: tenantId
+          in: path
+          description: Local Tenant ID of the reciever of the notification. The one implementing and recieving the notification.
+          required: true
+          schema:
+            type: string
+        - name: Location
+          in: header
+          description: The status API where the reciever will report back result of the SPII Notification processing. This is relevant only in the async case. See **"Hosted and Implemented by UCL, called by you (the Application Provider)"** below.
+          schema:
+            type: string
+            example: https://compass-gateway-sap-mtls.mps.kyma.cloud.sap/v1/formations/cbdd8a33-125f-48a8-b8d9-deebd0b3c168/assignments/06650e5d-4632-4155-bc54-35f39a07d941/operations/9b798763-857b-4310-b90e-c3f74c8fc2e6/status
+        - name: x-tenant-id
+          in: header
+          required: true
+          description: |- 
+            Local Tenant ID of the reciever of the notification. The one implementing and recieving the notification. The same value as the tenantId path parameter is also provided in the header for convenience as some implementations may not use the path parameter.
+
+            For example, SaaS Applications using DwC (Deploy with Confidence) do not expose their microservices directly, but requests are routed by DwC's Jupiter, which routes to a specific microservice deployment based on the tenant. In routes secured with mTLS (and without an XSUAA or IAS JWT), Jupiter can currently only extract the tenant id from the "x-tenant-id" header.
+          schema:
+            type: string
+      requestBody:
+        description: |- 
+          Information about the assignment/unassignment of the new participant in the formation.
+          Click on **"Schema"** for detailed explaination of all the fields.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NotificationPayload'
+        required: true
+      responses:
+        '200':
+          description: |- 
+            **For synchronous notifications only. In case of asynchronous integration 202 MUST be returned and status MUST be reported on the "Hosted and Implemented by UCL, called by you (the Application Provider)" below.**
+
+            The notification is processed synchronously and it is successful, everything is configured and no more notifications / configurations are expected.
+            
+            Optionally, if configuration transportation over SPII is needed, an Arbitrary JSON configuration for the other party can be returned.
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/ResponseBodyWithGenericConfiguration'
+                  - $ref: '#/components/schemas/ResponseBodyWithFullConfiguration'
+              examples:
+                Generic configuration:
+                  $ref: '#/components/schemas/ResponseBodyWithGenericConfiguration'
+                Full Configuration:
+                  $ref: '#/components/examples/ResponseBodyWithFullS4Configuration'
+                SAP Cloud Identity Services Facilitator configuration:
+                  $ref: '#/components/examples/IASFacilitator'
+                SAP Start integration with SAP S/4HANA Cloud:
+                  $ref: '#/components/examples/SAPStartExample'
+                CIM -> MDI integration with Service Instance:
+                  $ref: '#/components/examples/CIMandMDIExampleWithServiceInstances'
+        '202':
+          description: The notification will be processed asynchronously and it is accepted. Status updates will be expected by UCL after processing has finished.
+        '400':
+          description: Either a problem with the notification itself or a service specific validation logic of the reciever is not satisfied.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    description: The exact error that should be displayed to the client doing the formation assignment.
+        '500':
+          description: Server Side errors that are not produced by the client. This kind of errors are subject to retry mechanisms.
+      security:
+        - uclClientCert: []
+  /v1/formations/{uclFormationId}/assignments/{uclAssignmentId}/operations/{uclOperationId}/status:
+    put:
+      tags:
+        - Hosted and Implemented by UCL, called by you (the Application Provider)
+      summary: Report back to UCL the status of an asynchronously processed assign/unassign SPII notification.
+      description: |- 
+        Report back to UCL the status of an asynchronously processed assign/unassign SPII notification.
+
+        That API is hosted on UCL and is secured via mTLS, it trusts the provider client certificate of the reciever of the notification.
+        It is the same certificate that the reciever used during the onboarding to UCL.
+      
+        Optionally a configuration for the other party of the assignment can be propagated via this callback.
+      operationId: updateAssignmentCallback
+      parameters:
+        - name: uclFormationId
+          in: path
+          description: UCL's internal ID of the formation. This was recieved in the corresponding SPII notification.
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: uclAssignmentId
+          in: path
+          description: UCL's internal ID of the assignment. This was recieved in the corresponding SPII notification.
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: uclOperationId
+          in: path
+          description: UCL's internal ID of the operation. This was recieved in the corresponding SPII notification.
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        description: |- 
+          Result of the asynchronously processed formation notification for that assignment.
+          Click on **"Schema"** for detailed explaination of all the fields.
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - $ref: '#/components/schemas/UpdateAssignmentPayloadWithGenericConfiguration'
+                - $ref: '#/components/schemas/UpdateAssignmentPayloadWithFullConfiguration'
+            examples:
+              Generic configuration:
+                $ref: '#/components/schemas/ResponseBodyWithGenericConfiguration'
+              Full Configuration:
+                $ref: '#/components/examples/ResponseBodyWithFullS4Configuration'
+              SAP Cloud Identity Services Facilitator configuration:
+                $ref: '#/components/examples/IASFacilitator'
+              SAP Start integration with SAP S/4HANA Cloud:
+                $ref: '#/components/examples/SAPStartExample'
+              CIM -> MDI integration with Service Instance:
+                $ref: '#/components/examples/CIMandMDIExampleWithServiceInstances'
+        required: true
+      responses:
+        '200':
+          description: The assignment is updated successfuly.
+        '400':
+          description: An error with the update assignment request. This indicates an error in the integration with UCL.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    description: The exact error that should be displayed to the client doing the formation assignment.
+        '401':
+          description: The request is not authorized. This can happen if the reciever's client certificate is not valid or does not match the one used during the onboarding to UCL.
+        '404':
+          description: The formation assignment does not exist. It is either already deleted or never existed.
+        '500':
+          description: Server Side errors that are not produced by the client. This kind of errors should be subject to retry mechanisms.
+      security:
+        - recieverClientCert: []
+components:
+  schemas:
+    NotificationPayload:
+      type: object
+      required:
+        - context
+        - receiverTenant
+        - assignedTenant
+      properties:
+        context:
+          $ref: '#/components/schemas/Context'
+        receiverTenant:
+          $ref: '#/components/schemas/ReceiverTenant'
+        assignedTenant:
+          $ref: '#/components/schemas/AssignedTenant'
+    Context:
+      type: object
+      description: |-
+        The Context of the formation.
+      required:
+        - "platform"
+        - "accountId"
+        - "uclFormationId"
+        - "uclFormationName"
+        - "uclFormationTypeId"
+        - "operation"
+        - "operationId"
+      properties:
+        platform:
+          type: string
+          enum: ["btp", "unified-services"]
+          example: btp
+          description: The platform in which the formation is created.
+        crmId:
+          type: string
+          description: |-
+            The CRM id of the customer owner of the BTP Global Account where the formation is created.
+          example: "123456"
+        accountId:
+          type: string
+          description: |-
+            The customer BTP Global Account ID or Unified Account ID (Path) where the formation is created.
+          example: d590cadd-48f3-43af-8ed1-af2149f78aaa
+        uclFormationId:
+          type: string
+          format: uuid
+          description: |-
+            UCL's internal ID of the formation. This can be used later to query UCL for the formation.
+            It is used later for status reporting in case of asynchronous processing.
+          example: cbdd8a33-125f-48a8-b8d9-deebd0b3c168
+        uclFormationName:
+          type: string
+          description: |-
+            The name of the formation.
+          example: my-formation
+        uclFormationTypeId:
+          type: string
+          format: uuid
+          description: |-
+            UCL's internal ID of the formation type of the formation.
+        operation:
+          type: string
+          enum: [assign, unassign]
+          example: assign
+          description: |-
+            The operation for which the notification is sent. Is the participant being assigned or unassigned.
+            Based on the operation the reciever can create or remove tenant mappings internally.
+        operationId:
+          type: string
+          format: uuid
+          example: 9b798763-857b-4310-b90e-c3f74c8fc2e6
+          description: |-
+            The ID of the current operation for which the notification is sent. 
+            It is used later for status reporting in case of asynchronous processing.
+    AssignedTenant:
+      type: object
+      required:
+        - deploymentRegion
+        - applicationNamespace
+        - applicationUrl
+        - applicationTenantId
+        - uclSystemName
+        - uclSystemTenantId
+      properties:
+        state:
+          type: string
+          enum: [INITIAL,CONFIG_PENDING,DELETING,ERROR,READY,""]
+          example: INITIAL
+          description: |-
+            The current state of the reverse assignment. The one that the opposite party is notified about you.
+            The assignedTenant.state can be empty in case of unassign operation. See more at [Common Mistakes while implementing SPII](https://pages.github.tools.sap/atom-cfs/atom-docs/docs/product-concepts/customer-landscape/spii/spii-impl-best-practices/#common-mistakes)
+
+            INITIAL - means that the opposite party haven't yet processed their SPII notification about you.
+
+            CONFIG_PENDING - means that a notification about you was processed successfully by the opposite party, however they are expecting configurations from you in order to finalize their setup.
+                        
+            ERROR - means that a notification about you was processed by the opposite party, but something failed.
+
+            DELETING - means that this assignment is being deleted because either of the participants was exluded from the formation, unassign notification is sent as a result.
+            
+            READY - means that a notification with operation assign was processed successfuly by the opposite party, everything is configured and no more information / configurations are expected from you.
+
+            "" - empty state means that a notification with operation unassign was processed successfuly by the opposite party and their assignment is already deleted.
+        uclAssignmentId:
+          type: string
+          format: uuid
+          example: 06650e5d-4632-4155-bc54-35f39a07d941
+          description: |- 
+            UCL's internal ID of the reverse assignment. This is the assignment for which the assignedTenant is notified about you.
+            Do not use this assignment to associate artifacts on your side, use the recieverTenant.uclAssignmentId instead.
+            The assignedTenant.uclAssignmentId can be empty in case of unassign operation. See more at [Common Mistakes while implementing SPII](https://pages.github.tools.sap/atom-cfs/atom-docs/docs/product-concepts/customer-landscape/spii/spii-impl-best-practices/#common-mistakes)
+        deploymentRegion:
+          description: |-
+            CLD/BTP region of the system.
+          type: string
+          example: cf-eu10
+        applicationNamespace:
+          type: string
+          description: The application's namespace as defined in the Application-Namespace Registry.
+          example: sap.ariba.ngsm
+        applicationUrl:
+          type: string
+          description: The application tenant's base url.
+          example: https://tenant1.myapplication.cfapps.com          
+        applicationTenantId:
+          type: string
+          description: |- 
+            The local tenant id of the system in it's own domain model.
+            For LoB systems that can be any property from CLD that is exposed via SLIS.
+            For BTP SaaS applications it is either the subscribedTenantID or the subscribedSubaccountID from the subscription. By default the subscribedTenantID is used.
+        globalTenantId:
+          type: string
+          description: |- 
+            The global tenant id (gtid) of the system as defined in [Workstream for Global Tenant ID](https://github.tools.sap/CPA/wg-tenant-lifecycle/blob/main/assets/wg-tlm-gtid.md) and [TG04.R5](https://github.tools.sap/CentralEngineering/TechnologyGuidelines/tree/main/tg04#TG04.R5)
+        subaccountId:
+          type: string
+          format: uuid
+          description: The ID of the consumer (subscriber) subaccount for BTP SaaS applications. Not available for LoB systems (non BTP applications).
+        subdomain:
+          type: string
+          description: The subdomain of the consumer (subscriber) subaccount for BTP SaaS applications. Not available for LoB systems (non BTP applications).
+        uclSystemName:
+          type: string
+          description: The name of the system in UCL.
+          example: myS4System
+        uclSystemTenantId:
+          type: string
+          format: uuid
+          description: UCL's internal ID of the system. This can be used later to query UCL for metadata about the application.
+          example: cbdd8a33-125f-48a8-b8d9-deebd0b3c168
+        parameters:
+          type: object
+          example: {"techicalIntegrationId": "ngsm-ias-app-oauth-client-id","anything":"optional arbitrary parameters","otherThing":"other arbitrary parameters"}
+          description: |- 
+            Arbitrary JSON containing parameters provided by the Application to UCL during onboarding.
+            For example, in NGSM flow such parameters are the tehnical integration id containing the IAS App's OAuth Client ID and the gatewayUrl.
+        configuration:
+          type: object
+          example: {"anything":"optional arbitrary config for the other party","otherThing":"another arbitrary config"}
+          description: |- 
+            Arbitrary JSON configuration provided by this system or by UCL on behalf of this system for you.
+    ReceiverTenant:
+      type: object
+      required:
+        - state
+        - uclAssignmentId
+        - deploymentRegion
+        - applicationNamespace
+        - applicationUrl
+        - applicationTenantId
+        - uclSystemName
+        - uclSystemTenantId
+      properties:
+        state:
+          type: string
+          enum: [INITIAL,CONFIG_PENDING,DELETING,ERROR]
+          example: INITIAL
+          description: |-
+            The current state of the assignment.
+
+            INITIAL - means that this is the first notification for that assignment, or the assignment was reset. This is an internal initial state and cannot be set from outside.
+
+            CONFIG_PENDING - means that a previous notification for that assignment was processed successfully, however more configurations was expected from the oposite party in order to finalize the configuration.
+                        
+            ERROR - means that a previous notification for that assignment was processed, but something failed.
+
+            DELETING - means that this assignment is being deleted because either of the participants was exluded from the formation, unassign notification is sent as a result. The reciever need to process it and if successful return READY so that the other participant is fully removed from the formation. This is an internal state and cannot be set from outside.
+        uclAssignmentId:
+          type: string
+          format: uuid
+          example: 06650e5d-4632-4155-bc54-35f39a07d941
+          description: |- 
+            UCL's internal ID of the assignment.
+            Recievers should keep track of it's own uclAssignmentId as it is used later for status reporting in case of asynchronous processing.
+            Furthermore, the uclAssignmentId is used to associate artifacts on your side with the assignment. See more at [Use receiverTenant.uclAssignmentId as a unique identifier](https://pages.github.tools.sap/atom-cfs/atom-docs/docs/product-concepts/customer-landscape/spii/spii-impl-best-practices/#use-receivertenantuclassignmentid-as-a-unique-identifier)
+        deploymentRegion:
+          description: |-
+            CLD/BTP region of the system.
+          type: string
+          example: cf-eu10
+        applicationNamespace:
+          type: string
+          description: The application's namespace as defined in the Application-Namespace Registry.
+          example: sap.ariba.ngsm
+        applicationUrl:
+          type: string
+          description: The application tenant's base url.
+          example: https://tenant1.myapplication.cfapps.com
+        applicationTenantId:
+          type: string
+          description: |- 
+            The local tenant id of the system in it's own domain model.
+            For LoB systems that can be any property from CLD that is exposed via SLIS.
+            For BTP SaaS applications it is either the subscribedTenantID or the subscribedSubaccountID from the subscription. By default the subscribedTenantID is used.
+        globalTenantId:
+          type: string
+          description: |- 
+            The global tenant id (gtid) of the system as defined in [Workstream for Global Tenant ID](https://github.tools.sap/CPA/wg-tenant-lifecycle/blob/main/assets/wg-tlm-gtid.md) and [TG04.R5](https://github.tools.sap/CentralEngineering/TechnologyGuidelines/tree/main/tg04#TG04.R5)
+        subaccountId:
+          type: string
+          format: uuid
+          description: The ID of the consumer (subscriber) subaccount for BTP SaaS applications. Not available for LoB systems (non BTP applications).
+        subdomain:
+          type: string
+          description: The subdomain of the consumer (subscriber) subaccount for BTP SaaS applications. Not available for LoB systems (non BTP applications).
+        uclSystemName:
+          type: string
+          description: The name of the system in UCL.
+          example: myS4System
+        uclSystemTenantId:
+          type: string
+          format: uuid
+          description: UCL's internal ID of the system. This can be used later to query UCL for metadata about the application.
+          example: cbdd8a33-125f-48a8-b8d9-deebd0b3c168
+        parameters:
+          type: object
+          example: {"techicalIntegrationId": "ngsm-ias-app-oauth-client-id","anything":"optional arbitrary parameters","otherThing":"other arbitrary parameters"}
+          description: |- 
+            Arbitrary JSON containing parameters provided by the Application to UCL during onboarding.
+            For example, in NGSM flow such parameters are the tehnical integration id containing the IAS App's OAuth Client ID and the gatewayUrl.
+        configuration:
+          type: object
+          example: {"anything":"optional arbitrary config for the other party","otherThing":"another arbitrary config"}
+          description: The last configuration provided by you for that assignment.
+    UpdateAssignmentPayloadWithGenericConfiguration:
+      type: object
+      required:
+        - state
+      properties:
+        state:
+          type: string
+          enum: [CONFIG_PENDING,ERROR,READY]
+          example: READY
+          description: |-
+            The new state of the assignment after the SPII notification processing.
+
+            CONFIG_PENDING - means that the notification is processed successfuly, however more configurations are expected from the oposite party in order to finalize the setup.
+                        
+            ERROR - means that an error has occured during the SPII notification processing.
+
+            READY - means that the SPII notification is processed successfuly. In case of assign, everything is configured and no more notifications / configurations are expected. In case of unassign, everything is deleted correctly.
+        configuration:
+          type: object
+          example: {"anything":"optional arbitrary config for the other party","otherThing":"another arbitrary config"}
+          description: |-
+            In case of READY or CONFIG_PENDING, Arbitrary JSON configuration that should be propagated to the other party.
+            This is optional and may be used when configuration transportation over SPII is needed.
+        error:
+          type: string
+          example: error message in case of ERROR
+          description: In case of ERROR, the error message that should be displayed to the user.
+    UpdateAssignmentPayloadWithFullConfiguration:
+      type: object
+      required:
+        - state
+      properties:
+        state:
+          type: string
+          enum: [CONFIG_PENDING,ERROR,READY]
+          example: READY
+          description: |-
+            The new state of the assignment after the SPII notification processing.
+
+            CONFIG_PENDING - means that the notification is processed successfuly, however more configurations are expected from the oposite party in order to finalize the setup.
+                        
+            ERROR - means that an error has occured during the SPII notification processing.
+
+            READY - means that the SPII notification is processed successfuly. In case of assign, everything is configured and no more notifications / configurations are expected. In case of unassign, everything is deleted correctly.
+        configuration:
+          type: object
+          $ref: '#/components/schemas/FullConfiguration'
+        error:
+          type: string
+          example: error message in case of ERROR
+          description: In case of ERROR, the error message that should be displayed to the user.
+    ResponseBodyWithGenericConfiguration:
+      type: object
+      required:
+        - state
+      properties:
+        state:
+          type: string
+          enum: [CONFIG_PENDING,READY]
+          example: READY
+          description: |-
+            The new state of the assignment after the SPII notification processing.
+
+            CONFIG_PENDING - means that the notification is processed successfuly, however more configurations are expected from the oposite party in order to finalize the setup.
+
+            READY - means that the SPII notification is processed successfuly. In case of assign, everything is configured and no more notifications / configurations are expected. In case of unassign, everything is deleted correctly.
+        configuration:
+          type: object
+          example: {"anything":"optional arbitrary config for the other party","otherThing":"another arbitrary config"}
+          description: |-
+            In case of READY or CONFIG_PENDING, Arbitrary JSON configuration that should be propagated to the other party.
+            This is optional and may be used when configuration transportation over SPII is needed.
+    ResponseBodyWithFullConfiguration:
+      type: object
+      required:
+        - state
+      properties:
+        state:
+          type: string
+          enum: [CONFIG_PENDING,READY]
+          example: READY
+          description: |-
+            The new state of the assignment after the SPII notification processing.
+
+            CONFIG_PENDING - means that the notification is processed successfuly, however more configurations are expected from the oposite party in order to finalize the setup.
+
+            READY - means that the SPII notification is processed successfuly. In case of assign, everything is configured and no more notifications / configurations are expected. In case of unassign, everything is deleted correctly.
+        configuration:
+          type: object
+          $ref: '#/components/schemas/FullConfiguration'
+    FullConfiguration:
+      type: object
+      description: Configuration payload for automation of inbound and outbound connectivity between the reciever and the assigned tenants.
+      properties:
+        destinations:
+          description: |- 
+            In case you want to leverage UCL's funcitonality for creation of arbitrary destinations, you can return the details here.
+            For an exhaustive list of supported destination types and their fields check the [UCL's Destination Creator Swagger -> Schemas](https://github.wdf.sap.corp/pages/sap-cloud-platform-extensions/extension-service-documentation/open-apis/?urls.primaryName=Destination%20Creator%20Destination%20API%20V1#/).
+          type: array
+          items:
+            $ref: '#/components/schemas/TopLevelDestinationDetails'
+        credentials:
+          type: object
+          properties:
+            outboundCommunication:
+              type: object
+              description: In case you want to setup outbound communication from the assigned tenant, outbound communication credentials should be provided.
+              $ref: '#/components/schemas/OutboundCommunication'
+            inboundCommunication:
+              type: object
+              description: In case you want to setup inbound communication to the assigned tenant, inbound communication details should be provided.
+              $ref: '#/components/schemas/InboundCommunication'
+        additionalAttributes:
+          $ref: '#/components/schemas/AdditionalAttributes'
+    OutboundCommunication:
+      type: object
+      description: Outbound communication details.
+      properties:
+        noAuthentication:
+          type: object
+          required:
+            - url
+          properties:
+            url:
+              type: string
+              example: http://business-api.com
+              description: The url that should be called for the outbound communication.
+            uiUrl:
+              type: string
+              example: http://ui.example.com
+              description: Optional UI url of the application.
+            correlationIds:
+              type: array
+              items:
+                type: string
+              example: ["SAP_COM_0987"]
+              description: Correlation between the communication system and the communication scenario that needs to be activated.
+        basicAuthentication:
+          type: object
+          required:
+            - url
+            - username
+            - password
+          properties:
+            url:
+              type: string
+              example: http://business-api.com
+              description: The url that should be called for the outbound communication.
+            uiUrl:
+              type: string
+              example: http://ui.example.com
+              description: Optional UI url of the application.
+            username:
+              type: string
+              example: user
+            password:
+              type: string
+              example: pass
+            correlationIds:
+              type: array
+              items:
+                type: string
+              example: ["SAP_COM_0987"]
+              description: Correlation between the communication system and the communication scenario that needs to be activated.
+        oauth2ClientCredentials:
+          type: object
+          required:
+            - url
+            - tokenServiceUrl
+            - clientId
+            - clientSecret
+          properties:
+            url:
+              type: string
+              example: http://business-api.com
+              description: The url that should be called for the outbound communication.
+            uiUrl:
+              type: string
+              example: http://ui.example.com
+              description: Optional UI url of the application.
+            tokenServiceUrl:
+              type: string
+              example: http://authorization-server-url.com
+              description: The url of the authorization server to get token for outbound communication.
+            clientId:
+              type: string
+              example: clientid
+            clientSecret:
+              type: string
+              example: clientsecret
+            correlationIds:
+              type: array
+              items:
+                type: string
+              example: ["SAP_COM_0987"]
+              description: Correlation between the communication system and the communication scenario that needs to be activated.
+        oauth2mtls:
+          type: object
+          required:
+            - url
+            - tokenServiceUrl
+            - clientId
+          properties:
+            url:
+              type: string
+              example: http://business-api.com
+              description: The url that should be called for the outbound communication.
+            uiUrl:
+              type: string
+              example: http://ui.example.com
+              description: Optional UI url of the application.
+            tokenServiceUrl:
+              type: string
+              example: http://authorization-server-url.com
+              description: The url of the authorization server to get token for outbound communication.
+            clientId:
+              type: string
+              example: clientid
+            certificate:
+              type: string
+              description: The public part of the whole certificate chain that will be used to call the authorization server to get token.
+              example: "-----BEGIN CERTIFICATE----- certChainData -----END CERTIFICATE-----"
+            correlationIds:
+              type: array
+              items:
+                type: string
+              example: ["SAP_COM_0987"]
+              description: Correlation between the communication system and the communication scenario that needs to be activated.
+        clientCertificateAuthentication:
+          type: object
+          required:
+            - url
+          properties:
+            url:
+              type: string
+              example: http://business-api.com
+              description: The url that should be called for the outbound communication.
+            uiUrl:
+              type: string
+              example: http://ui.example.com
+              description: Optional UI url of the application.
+            correlationIds:
+              type: array
+              items:
+                type: string
+              example: ["SAP_COM_0987"]
+              description: Correlation between the communication system and the communication scenario that needs to be activated.
+        samlAssertion:
+          type: object
+          required:
+            - url
+          properties:
+            url:
+              type: string
+              example: http://business-api.com
+              description: The url that should be called for the outbound communication.
+            uiUrl:
+              type: string
+              example: http://ui.example.com
+              description: Optional UI url of the application.
+            audience:
+              type: string
+              example: http://business-api.com
+              description: The audience of the SAML Assertion. Optional, the applicationUrl of the reciever tenant will be used if not provided.
+            correlationIds:
+              type: array
+              items:
+                type: string
+              example: ["SAP_COM_0987"]
+              description: Correlation between the communication system and the communication scenario that needs to be activated.
+        oauth2SamlBearerAssertion:
+          type: object
+          required:
+            - url
+            - tokenServiceUrl
+            - clientId
+          properties:
+            url:
+              type: string
+              example: http://business-api.com
+              description: The url that should be called for the outbound communication.
+            uiUrl:
+              type: string
+              example: http://ui.example.com
+              description: Optional UI url of the application.
+            tokenServiceUrl:
+              type: string
+              example: http://authorization-server-url.com
+              description: The url of the authorization server to get token for outbound communication.
+            clientId:
+              type: string
+              example: clientid
+            clientSecret:
+              type: string
+              example: clientsecret
+            audience:
+              type: string
+              example: http://authorization-server-url.com
+              description: The audience of the SAML Assertion. Optional, the base url of the tokenServiceUrl will be used if not provided.
+            correlationIds:
+              type: array
+              items:
+                type: string
+              example: ["SAP_COM_0987"]
+              description: Correlation between the communication system and the communication scenario that needs to be activated.
+        oauth2mtlsSamlBearerAssertion:
+          type: object
+          required:
+            - url
+            - tokenServiceUrl
+            - assertionRecipient
+            - clientId
+          properties:
+            url:
+              type: string
+              example: http://business-api.com
+              description: The url that should be called for the outbound communication.
+            uiUrl:
+              type: string
+              example: http://ui.example.com
+              description: Optional UI url of the application.
+            tokenServiceUrl:
+              type: string
+              example: http://cert.authorization-server-url.com
+              description: The url of the authorization server to get token for outbound communication.
+            assertionRecipient:
+              type: string
+              example: http://authorization-server-url.com
+              description: The url of the authorization server that should be added as a recipient in the SAML Assertion.
+            clientId:
+              type: string
+              example: clientid
+              description: The clientId of the OAuth2 client. If destinations are used, it is added as a clientKey in the destination.
+            audience:
+              type: string
+              example: http://authorization-server-url.com
+              description: The audience of the SAML Assertion. Optional, the base url of the assertionRecipient will be used if not provided.
+            correlationIds:
+              type: array
+              items:
+                type: string
+              example: ["SAP_COM_0987"]
+              description: Correlation between the communication system and the communication scenario that needs to be activated.
+        oauth2ResourceIndicator:
+          description: |- 
+            OAuth2 Resource Indicator authentication details.
+            This is usually used for IAS App2App integration setup via the SCI Facilitator. For more details see [Use the SAP Cloud Identitiy Services (SCI) SPII Facilitator](https://pages.github.tools.sap/atom-cfs/atom-docs/docs/how-to-guides/integrate-your-app/use-sci-facilitator/)
+          type: object
+          required:
+            - url
+            - tokenServiceUrl
+            - clientId
+            - protectedResources
+          properties:
+            url:
+              type: string
+              example: http://business-api.com
+              description: The url that should be called for the outbound communication.
+            tokenServiceUrl:
+              type: string
+              example: http://authorization-server-url.com
+              description: The url of the authorization server to get token for outbound communication.
+            clientId:
+              type: string
+              example: clientid
+              description: The clientId of the OAuth2 client. In case of IAS App2App, that's the clientId of the provider Multi-Tenant IAS Application.
+            protectedResources:
+              type: array
+              items:
+                type: string
+              example: ["api1","api2"]
+              description: The list of protected resources that should be used for the outbound communication. In case of IAS App2App the protectedResources are the APIs that are being provided by the provider, ideally a reduced set of the APIs that must be available for the consumer.
+    InboundCommunication:
+      type: object
+      description: Inbound communication details.
+      properties:
+        basicAuthentication:
+          type: object
+          description: Basic authentication details.
+          properties:
+            correlationIds:
+                type: array
+                items:
+                  type: string
+                example: ["SAP_COM_0987"]
+                description: Correlation between the credentials and the communication scenario that they are for.
+            destinations:
+              type: array
+              items:
+                $ref: '#/components/schemas/DestinationDetails'
+            serviceInstances:
+              type: array
+              items:
+                $ref: '#/components/schemas/ServiceInstanceDetails'
+        oauth2ClientCredentials:
+          type: object
+          description: OAuth2 client credentials authentication details.
+          properties:
+            correlationIds:
+                type: array
+                items:
+                  type: string
+                example: ["SAP_COM_0987"]
+                description: Correlation between the credentials and the communication scenario that they are for.
+            destinations:
+              type: array
+              items:
+                $ref: '#/components/schemas/DestinationDetails'
+            serviceInstances:
+              type: array
+              items:
+                $ref: '#/components/schemas/ServiceInstanceDetails'
+        oauth2mtls:
+          type: object
+          description: OAuth2 mTLS authentication details.
+          required:
+            - certificate
+          properties:
+            correlationIds:
+                type: array
+                items:
+                  type: string
+                example: ["SAP_COM_0987"]
+                description: Correlation between the credentials and the communication scenario that they are for.
+            certificate:
+              type: string
+              description: The public part of the whole certificate chain. Optional if destination details are provided, a dedicated destination service keystore certificate will be created automatically.
+              example: "-----BEGIN CERTIFICATE----- certChainData -----END CERTIFICATE-----"
+            destinations:
+              type: array
+              items:
+                $ref: '#/components/schemas/DestinationDetails'
+            serviceInstances:
+              type: array
+              items:
+                $ref: '#/components/schemas/ServiceInstanceDetails'
+        clientCertificateAuthentication:
+          type: object
+          description: mTLS authentication details.
+          required:
+            - certificate
+          properties:
+            correlationIds:
+                type: array
+                items:
+                  type: string
+                example: ["SAP_COM_0987"]
+                description: Correlation between the credentials and the communication scenario that they are for.
+            certificate:
+              type: string
+              description: The public part of the whole certificate chain. Optional if destination details are provided, a dedicated destination service keystore certificate will be created automatically.
+              example: "-----BEGIN CERTIFICATE----- certChainData -----END CERTIFICATE-----"
+            destinations:
+              type: array
+              items:
+                $ref: '#/components/schemas/DestinationDetails'
+            serviceInstances:
+              type: array
+              items:
+                $ref: '#/components/schemas/ServiceInstanceDetails'
+        samlAssertion:
+          type: object
+          description: SAML Assertion authentication details.
+          required:
+            - certificate
+            - assertionIssuer
+          properties:
+            correlationIds:
+                type: array
+                items:
+                  type: string
+                example: ["SAP_COM_0987"]
+                description: Correlation between the credentials and the communication scenario that they are for.
+            certificate:
+              type: string
+              description: The public part of the whole certificate chain. Optional if destination details are provided, a dedicated destination service keystore certificate will be created automatically.
+              example: "-----BEGIN CERTIFICATE----- certChainData -----END CERTIFICATE-----"
+            assertionIssuer:
+              type: string
+              description: The issues of the SAML Assertion. Optional if destinations are used.
+            destinations:
+              type: array
+              items:
+                $ref: '#/components/schemas/DestinationDetails'
+            serviceInstances:
+              type: array
+              items:
+                $ref: '#/components/schemas/ServiceInstanceDetails'
+        oauth2SamlBearerAssertion:
+          type: object
+          description: SAML Bearer authentication details.
+          required:
+            - certificate
+            - assertionIssuer
+          properties:
+            correlationIds:
+                type: array
+                items:
+                  type: string
+                example: ["SAP_COM_0987"]
+                description: Correlation between the credentials and the communication scenario that they are for.
+            certificate:
+              type: string
+              description: The public part of the whole certificate chain. Optional if destination details are provided, a dedicated destination service keystore certificate will be created automatically.
+              example: "-----BEGIN CERTIFICATE----- certChainData -----END CERTIFICATE-----"
+            assertionIssuer:
+              type: string
+              description: The issues of the SAML Assertion. Optional if destinations are used.
+            destinations:
+              type: array
+              items:
+                $ref: '#/components/schemas/DestinationDetails'
+            serviceInstances:
+              type: array
+              items:
+                $ref: '#/components/schemas/ServiceInstanceDetails'
+        oauth2mtlsSamlBearerAssertion:
+          type: object
+          description: SAML Bearer with mTLS authentication details.
+          required:
+            - certificate
+            - tokenServiceCertificate
+            - assertionIssuer
+          properties:
+            correlationIds:
+                type: array
+                items:
+                  type: string
+                example: ["SAP_COM_0987"]
+                description: Correlation between the credentials and the communication scenario that they are for.
+            certificate:
+              type: string
+              description: |- 
+                The public part of the whole certificate chain of the certificate used for the SAML Assertion signature.
+                Optional if destination details are provided, a dedicated destination service keystore certificate will be created automatically.
+              example: "-----BEGIN CERTIFICATE----- certChainData -----END CERTIFICATE-----"
+            tokenServiceCertificate:
+              type: string
+              description: |- 
+                The public part of the whole certificate chain of the certificate used for the mTLS call to fetch a token from the token serivce.
+                Optional if destination details are provided, a dedicated destination service keystore certificate will be created automatically.
+              example: "-----BEGIN CERTIFICATE----- certChainData -----END CERTIFICATE-----"
+            assertionIssuer:
+              type: string
+              description: The issues of the SAML Assertion. Optional if destinations are used.
+            destinations:
+              type: array
+              items:
+                $ref: '#/components/schemas/DestinationDetails'
+            serviceInstances:
+              type: array
+              items:
+                $ref: '#/components/schemas/ServiceInstanceDetails'
+        oauth2ResourceIndicator:
+          description: |- 
+            OAuth2 Resource Indicator authentication details.
+            This is usually used for IAS App2App integration setup via the SCI Facilitator. For more details see [Use the SAP Cloud Identitiy Services (SCI) SPII Facilitator](https://pages.github.tools.sap/atom-cfs/atom-docs/docs/how-to-guides/integrate-your-app/use-sci-facilitator/)
+          type: object
+          required:
+            - clientId
+            - protectedResources
+          properties:
+            clientId:
+              type: string
+              example: clientid
+              description: The clientId of the OAuth2 client. In case of IAS App2App, that's the clientId of the provider Multi-Tenant IAS Application.
+            protectedResources:
+              type: array
+              items:
+                type: string
+              example: ["api1","api2"]
+              description: The list of protected resources that are requested to be used for the inbound communication. In case of IAS App2App the protectedResources are the APIs that are being consumed by the consumer, MUST be a subset of the APIs from the corresponding outboundCommunication.oauth2ResourceIndicator section.
+    TopLevelDestinationDetails:
+      type: object
+      description: |- 
+        Full destination details that needs to be provided by you in order to leverage UCL for generic destination creation as part of the SPII (Tenant Mapping) protocol.
+        For an exhaustive list of supported destination types and their fields check the [UCL's Destination Creator Swagger -> Schemas](https://github.wdf.sap.corp/pages/sap-cloud-platform-extensions/extension-service-documentation/open-apis/?urls.primaryName=Destination%20Creator%20Destination%20API%20V1#/).
+      required:
+        - name
+        - type
+        - proxyType
+        - authenticationType
+        - url
+      properties:
+        name:
+          type: string
+          example: destination-name
+          description: Destination name
+        type:
+          type: string
+          example: HTTP
+          description: Destination type
+        description:
+          type: string
+          example: destination description
+          description: Destination description
+        proxyType:
+          type: string
+          example: Internet
+          description: Destination proxyType
+        authenticationType:
+          type: string
+          example: NoAuthentication
+          description: Destination authentication
+        url:
+          type: string
+          example: http://example.com
+          description: Destination url
+        subaccountId:
+          type: string
+          format: uuid
+          example: 65a174c8-daed-42b0-ae6d-60065b9afba7
+          description: The subaccount where the destination should be created. It should be either the provider or the consumer subaccount. If not provided consumer subaccount is used by default.
+        instanceId:
+          type: string
+          format: uuid
+          example: 65a174c8-daed-42b0-ae6d-60065b9afba7
+          description: In case of service instance level destination, the ID of the destination service instance where the destination should be created. If not provided subaccount level destination will be created.
+        additionalProperties:
+          type: object
+          example: {"key":"val","anotherKey":"anotherVal"}
+          description: Additional Destination attributes
+    DestinationDetails:
+      type: object
+      description: Minimal destination details that needs to be provided by you in order for UCL to automatically create destinations with the credentials returned by the other party.
+      required:
+        - name
+      properties:
+        name:
+          type: string
+          example: destination-name
+          description: Destination name
+        description:
+          type: string
+          example: destination description
+          description: Destination description
+        url:
+          type: string
+          example: http://example.com
+          description: Destination url. Optional, if not provided the system's applicationUrl from the assigned tenant will be used.
+        subaccountId:
+          type: string
+          format: uuid
+          example: 65a174c8-daed-42b0-ae6d-60065b9afba7
+          description: The subaccount where the destination should be created. It should be either the provider or the consumer subaccount. If not provided consumer subaccount is used by default.
+        instanceId:
+          type: string
+          format: uuid
+          example: 65a174c8-daed-42b0-ae6d-60065b9afba7
+          description: In case of service instance level destinations, the ID of the destination service instance where the destination should be created. If not provided subaccount level destination will be created.
+        keystoreCertificateFormat:
+          type: string
+          enum: ["jks", "p12", "pem", "pfx"]
+          example: "jks"
+          default: "jks"
+          description: |- 
+            In case of destinations that require keystore certificates, UCL automatically creates one using the Destination Service.
+            The keystoreCertificateFormat property controls the format of the keystore certificate that will be created. Optional, if not provided jks will be used by default.
+        authnContextClassRef:
+          type : string
+          example: urn:oasis:names:tc:SAML:2.0:ac:classes:PreviousSession
+          default: urn:oasis:names:tc:SAML:2.0:ac:classes:PreviousSession
+          description: |- 
+            In case of destinations that require SAML Assertion the authnContextClassRef property controls the SAML Assertion's AuthnContextClassRef that will be created. Optional, if not provided urn:oasis:names:tc:SAML:2.0:ac:classes:PreviousSession will be used by default.
+        additionalProperties:
+          type: object
+          example: {"key":"val","anotherKey":"anotherVal"}
+          description: Additional Destination attributes
+    ServiceInstanceDetails:
+      type: object
+      description: | 
+        Service Instnace details that needs to be provided by you in order for UCL to automatically create Service Instances on behalf of the other party.
+        In that case, the inbound communication authentication object should also contain the respective templating JSONPaths from where in the service instance / serivce binding the corresponding outbound authentication object fields can be obtained.
+        
+        For example, if you want to create a Service Instance for an oauth2ClientCredentials authentication,in the inboundCommunication.oauth2ClientCredentials you need to provide also the four required fields from the corresponding outboundCommunication.oauth2ClientCredentials object (url, tokenServiceUrl, clientId, clientSecret).
+        They should be properly templated using JSONPaths so that UCL can populate them with actual values from the service instance / service binding.
+
+        "url": "$.credentials.inboundCommunication.oauth2ClientCredentials.serviceInstances[0].serviceBinding.credentials.uri",
+        "tokenServiceUrl": "{$.credentials.inboundCommunication.oauth2ClientCredentials.serviceInstances[0].serviceBinding.credentials.uaa.url}/oauth2/token",
+        "clientId": "$.credentials.inboundCommunication.oauth2ClientCredentials.serviceInstances[0].serviceBinding.credentials.uaa.clientid",
+        "clientSecret": "$.credentials.inboundCommunication.oauth2ClientCredentials.serviceInstances[0].serviceBinding.credentials.uaa.clientsecret",
+
+        Check the **CIM -> MDI integration with Service Instance** example for more details.
+      required:
+        - service
+        - plan
+      properties:
+        name:
+          type: string
+          example: instance-name
+          description: The name of the Service Instance. Optional, if not provided, a GUID will be generated.
+        service:
+          type: string
+          example: identity
+          description: The catalog name of the service offering.
+        plan:
+          type: string
+          example: application
+          description: The catalog name of the service plan.
+        parameters:
+          type: object
+          example: {"key":"val","anotherKey":"anotherVal"}
+          description: Service Instance parameters provided during creation (-c parameters)
+        serviceBinding:
+          $ref: '#/components/schemas/ServiceBindingDetails'
+    ServiceBindingDetails:
+      type: object
+      description: Service Binding details that needs to be provided by you in order for UCL to automatically create Service Bindings.
+      properties:
+        parameters:
+          type: object
+          example: {"key":"val","anotherKey":"anotherVal"}
+          description: Service Instance parameters provided during creation (-c parameters)
+    AdditionalAttributes:
+      type: object
+      example: {"someProperties":[{"name": "key", "value": "something"}],"someOtherProperties":[{"name": "someOtherkey", "value": "somethingDifferent"}]}
+      description: | 
+        Additional application specific attributes for the integration. The format should be defined and agreed upon between the applications.
+        For example, in SAP S/4HANA Cloud those are additional properties for the Communication Arrangement, Communication System or the Outbout Services. Check the **S4AdditionalAttributes** Schema below.
+        UCL is not interpreting this section in any way, it is propagated as is between the participants.
+    S4AdditionalAttributes:
+      type: object
+      description: Additional application specific attributes for the integration. For example, in SAP S/4HANA Cloud those are additional properties for the Communication Arrangement, Communication System or the Outbout Services.
+      properties:
+        communicationSystemProperties:
+          description: Additional properties for the communication system used for the communication scenario activation.
+          type: array
+          items:
+            type: object
+            required:
+              - name
+              - value
+              - correlationIds
+            properties:
+              name:
+                type: string
+                example: "Name"
+              value:
+                type: string
+                example: "communicationSystemName"
+              correlationIds:
+                type: array
+                items:
+                  type: string
+                example: ["SAP_COM_0987"]
+                description: Correlation between the property and the communication scenario that they are for.
+        communicationArrangementProperties:
+          description: Additional properties for the communication arrangement.
+          type: array
+          items:
+            type: object
+            required:
+              - name
+              - value
+              - correlationIds
+            properties:
+              name:
+                type: string
+                description: The Technical Property Name of the Communication Arrangement Additional Property. Can be found in SAP S/4HANA Cloud UI under the Display Communication Scenarios -> SAP_COM_XXXX -> General -> Additional Properties -> Technical Property Name
+                example: "CHANNEL NAME"
+              value:
+                type: string
+                example: "exampleValueForTheChannelNameAdditionalProperty"
+              correlationIds:
+                type: array
+                items:
+                  type: string
+                example: ["SAP_COM_0987"]
+                description: Correlation between the property and the communication scenario that they are for.
+        outboundServicesProperties:
+          description: Properties for the outbound services of the communication scenario.
+          type: array
+          items:
+            type: object
+            required:
+              - id
+              - correlationIds
+            properties:
+              id:
+                type: string
+                description: The id of the Outbound Service. Can be found in SAP S/4HANA Cloud UI under the Display Communication Scenarios -> SAP_COM_XXXX -> Outbound -> Outbound Service ID
+                example: "SAP_COM_0892_0001_REST"
+              path:
+                type: string
+                description: Path property of the Outbound Service.
+                example: /launchpad
+              isServiceActive:
+                type: string
+                example: true
+              additionalProperties:
+                description: Additional properties for the Outbound service.
+                type: array
+                items:
+                  type: object
+                  required:
+                    - name
+                    - value
+                  properties:
+                    name:
+                      type: string
+                      description: The Technical Property Name of the Outbound Service's Additional Property. Can be found in SAP S/4HANA Cloud UI under the Display Communication Scenarios -> SAP_COM_XXXX -> Outbound -> Outbound Service X -> Additional Properties -> Technical Property Name
+                      example: "REPLICATION_MODE"
+                    value:
+                      type: string
+                      example: "exampleValue"
+              correlationIds:
+                type: array
+                items:
+                  type: string
+                example: ["SAP_COM_0987"]
+                description: Correlation between the property and the communication scenario that they are for.
+        businessPartners:
+          description: Business Partners to be configured on the communication system used for the communication scenario activation.
+          type: array
+          items:
+            type: object
+            required:
+              - id
+              - correlationIds
+            properties:
+              id:
+                type: string
+                example: "1000000"
+                description: "Business Partner ID"
+              correlationIds:
+                type: array
+                items:
+                  type: string
+                example: ["SAP_COM_0987"]
+                description: Correlation between the property and the communication scenario that they are for.
+    IASAdditionalAttributes:
+      type: object
+      description: Additional application specific attributes for the integration. For example, for SAP Cloud Identity Services those are additional properties for the SCI API Dependency.
+      properties:
+        sciApiDependencyProperties:
+          description: Additional properties for the SCI API Dependency.
+          type: array
+          items:
+            type: object
+            required:
+              - name
+              - value
+              - correlationIds
+            properties:
+              name:
+                type: string
+                example: "apiDependencyName"
+              value:
+                type: string
+                example: "my-dependency-name"
+              correlationIds:
+                type: array
+                items:
+                  type: string
+                example: ["api1"]
+                description: Correlation between the property and the IAS API that they are for.
+  securitySchemes:
+    uclClientCert:
+      description: UCL's certificate from BTP Certificate Service. Subject and issuer can be automatically discovered by UCL's /v1/info endpoint.
+      type: http
+      scheme: mTLS
+    recieverClientCert:
+      description: Reciever's certificate from BTP Certificate Service. The one used during the onboarding.
+      type: http
+      scheme: mTLS
+  examples:
+    ResponseBodyWithFullS4Configuration:
+      value: |
+        {
+          "state": "CONFIG_PENDING",
+          "configuration": {
+            "destinations": [
+              {
+                "name": "destination-name",
+                "type": "HTTP",
+                "description": "destination description",
+                "proxyType": "Internet",
+                "authenticationType": "NoAuthentication",
+                "url": "http://business-api.com",
+                "additionalProperties": {
+                  "key": "val"
+                }
+              }
+            ],
+            "credentials": {
+              "outboundCommunication": {
+                "noAuthentication": {
+                  "url": "http://business-api.com",
+                  "correlationIds": [
+                    "SAP_COM_0987"
+                  ]
+                },
+                "basicAuthentication": {
+                  "url": "http://business-api.com",
+                  "username": "user",
+                  "password": "pass",
+                  "correlationIds": [
+                    "SAP_COM_0987"
+                  ]
+                },
+                "oauth2ClientCredentials": {
+                  "url": "http://business-api.com",
+                  "tokenServiceUrl": "http://authorization-server-url.com",
+                  "clientId": "clientid",
+                  "clientSecret": "clientsecret",
+                  "correlationIds": [
+                    "SAP_COM_0987"
+                  ]
+                },
+                "oauth2mtls": {
+                  "url": "http://business-api.com",
+                  "tokenServiceUrl": "http://cert.authorization-server-url.com",
+                  "clientId": "clientid",
+                  "correlationIds": [
+                    "SAP_COM_0987"
+                  ]
+                },
+                "clientCertificateAuthentication": {
+                  "url": "http://business-api.com",
+                  "correlationIds": [
+                    "SAP_COM_0987"
+                  ]
+                },
+                "samlAssertion": {
+                  "url": "http://business-api.com",
+                  "correlationIds": [
+                    "SAP_COM_0987"
+                  ]
+                },
+                "oauth2SamlBearerAssertion": {
+                  "url": "http://business-api.com",
+                  "tokenServiceUrl": "http://authorization-server-url.com",
+                  "clientId": "clientid",
+                  "clientSecret": "clientsecret",
+                  "correlationIds": [
+                    "SAP_COM_0987"
+                  ] 
+                },
+                "oauth2mtlsSamlBearerAssertion": {
+                  "url": "http://business-api.com",
+                  "tokenServiceUrl": "http://cert.authorization-server-url.com",
+                  "assertionRecipient": "http://authorization-server-url.com",
+                  "clientId": "clientid",
+                  "correlationIds": [
+                    "SAP_COM_0987"
+                  ] 
+                }
+              },
+              "inboundCommunication": {
+                "basicAuthentication": {
+                  "correlationIds": [
+                    "SAP_COM_0987"
+                  ],
+                  "destinations": [
+                    {
+                      "name": "destination-name",
+                      "description": "destination description",
+                      "additionalProperties": {
+                        "key": "val"
+                      }
+                    }
+                  ]
+                },
+                "oauth2ClientCredentials": {
+                  "correlationIds": [
+                    "SAP_COM_0987"
+                  ],
+                  "destinations": [
+                    {
+                      "name": "destination-name",
+                      "description": "destination description",
+                      "additionalProperties": {
+                        "key": "val"
+                      }
+                    }
+                  ]
+                },
+                "oauth2mtls": {
+                  "correlationIds": [
+                    "SAP_COM_0987"
+                  ],
+                  "certificate": "-----BEGIN CERTIFICATE----- certChainData -----END CERTIFICATE-----",
+                  "destinations": [
+                    {
+                      "name": "destination-name",
+                      "description": "destination description",
+                      "additionalProperties": {
+                        "key": "val"
+                      }
+                    }
+                  ]
+                },
+                "clientCertificateAuthentication": {
+                  "correlationIds": [
+                    "SAP_COM_0987"
+                  ],
+                  "certificate": "-----BEGIN CERTIFICATE----- certChainData -----END CERTIFICATE-----",
+                  "destinations": [
+                    {
+                      "name": "destination-name",
+                      "description": "destination description",
+                      "additionalProperties": {
+                        "key": "val"
+                      }
+                    }
+                  ]
+                },
+                "samlAssertion": {
+                  "correlationIds": [
+                    "SAP_COM_0987"
+                  ],
+                  "certificate": "-----BEGIN CERTIFICATE----- certChainData -----END CERTIFICATE-----",
+                  "assertionIssuer": "issuerName",
+                  "destinations": [
+                    {
+                      "name": "destination-name",
+                      "description": "destination description",
+                      "additionalProperties": {
+                        "key": "val"
+                      }
+                    }
+                  ]
+                },
+                "oauth2SamlBearerAssertion": {
+                  "correlationIds": [
+                    "SAP_COM_0987"
+                  ],
+                  "certificate": "-----BEGIN CERTIFICATE----- certChainData -----END CERTIFICATE-----",
+                  "assertionIssuer": "issuerName",
+                  "destinations": [
+                    {
+                      "name": "destination-name",
+                      "description": "destination description",
+                      "additionalProperties": {
+                        "key": "val"
+                      }
+                    }
+                  ]
+                },
+                "oauth2mtlsSamlBearerAssertion": {
+                  "correlationIds": [
+                    "SAP_COM_0987"
+                  ],
+                  "certificate": "-----BEGIN CERTIFICATE----- certChainData -----END CERTIFICATE-----",
+                  "tokenServiceCertificate": "-----BEGIN CERTIFICATE----- certChainData -----END CERTIFICATE-----",
+                  "assertionIssuer": "issuerName",
+                  "destinations": [
+                    {
+                      "name": "destination-name",
+                      "description": "destination description",
+                      "additionalProperties": {
+                        "key": "val"
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "additionalAttributes": {
+              "communicationSystemProperties": [
+                {
+                  "name": "Name",
+                  "value": "communicationSystemName",
+                  "correlationIds": [
+                    "SAP_COM_0987"
+                  ]
+                },
+                {
+                  "name": "Business System",
+                  "value": "businessSystemValue",
+                  "correlationIds": [
+                    "SAP_COM_0987"
+                  ]
+                }
+              ],
+              "communicationArrangementProperties": [
+                {
+                  "name": "Name",
+                  "value": "communicationArrangementName",
+                  "correlationIds": [
+                    "SAP_COM_0987"
+                  ]
+                },
+                {
+                  "name": "CHANNEL NAME",
+                  "value": "exampleValueForTheChannelNameAdditionalProperty",
+                  "correlationIds": [
+                    "SAP_COM_0987"
+                  ]
+                }
+              ],
+              "outboundServicesProperties": [
+                {
+                  "id": "SAP_COM_0892_0001_REST",
+                  "path": "/launchpad",
+                  "isServiceActive": true,
+                  "additionalProperties": [
+                    {
+                      "name": "REPLICATION_MODE",
+                      "value": "exampleValue"
+                    }
+                  ],
+                  "correlationIds": [
+                    "SAP_COM_0987"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+    IASFacilitator:
+      value: |
+        {
+          "state": "CONFIG_PENDING",
+          "configuration": {
+            "credentials": {
+              "outboundCommunication": {
+                "oauth2ResourceIndicator": {
+                  "url": "https://business-url",
+                  "tokenServiceUrl": "https://customer-ias.url.com",
+                  "clientId": "client-id-of-provider-mt-ias-app-of-the-callee",
+                  "protectedResources": ["api1", "api2"]
+                }
+              },
+              "inboundCommunication": {
+                "oauth2ResourceIndicator": {
+                  "clientId": "client-id-of-provider-mt-ias-app-of-the-caller",
+                  "protectedResources": ["api1"]
+                }
+              }
+            },
+            "additionalAttributes": {
+              "sciApiDependencyProperties": [
+                {
+                  "name": "apiDependencyName",
+                  "value": "my-dependency-name",
+                  "correlationIds": ["api1"]
+                }
+              ]
+            }
+          }
+        }
+    SAPStartExample:
+      value: |
+        {
+          "state": "CONFIG_PENDING",
+          "configuration": {
+            "destinations": [
+              {
+                "name": "some_name_rt_default",
+                "type": "HTTP",
+                "description": "SAP S/4HANA Cloud Destination for SAP Start Integration",
+                "proxyType": "Internet",
+                "authenticationType": "NoAuthentication",
+                "url": "https://my300098.s4hana.ondemand.com",
+                "additionalProperties": {
+                  "sap-platform": "ABAP",
+                  "HTML5.DynamicDestination": "true"
+                }
+              }
+            ],
+            "credentials": {
+              "outboundCommunication": {
+                "noAuthentication": {
+                  "url": "https://sap.com",
+                  "correlationIds": ["SAP_COM_0647"]
+                }
+              },
+              "inboundCommunication": {
+                "basicAuthentication": {
+                  "destinations": [
+                    {
+                      "name": "some_name_dt",
+                      "description": "SAP S/4HANA Cloud Destination for SAP Start Integration",
+                      "url": "/sap/bc/http/ui2/flp_content_exposure"
+                    }
+                  ],
+                  "correlationIds": ["SAP_COM_0647"]
+                },
+                "samlAssertion": {
+                  "destinations": [
+                    {
+                      "name": "some_name_rt_data",
+                      "description": "SAP S/4HANA Cloud Destination for SAP Start Integration",
+                      "additionalProperties": {
+                        "authnContextClassRef": "urn:oasis:names:tc:SAML:2.0:ac:classes:PreviousSession",
+                        "nameIdFormat": "urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress",
+                        "HTML5.DynamicDestination": "true",
+                        "sap-card-nominations-path": "/sap/opu/odata4/ui2/insights_srv/srvd/ui2/insights_cards_read_srv/0001/CEP_Cards?$expand=DescriptorResources"
+                      }
+                    }
+                  ],
+                  "correlationIds": ["SAP_COM_0647"]
+                }
+              }
+            },
+            "additionalAttributes": {
+              "communicationArrangementProperties": [
+                {
+                  "name": "Logical Target Identifier",
+                  "value": "51875107-72a9-4fc5-b922-a5bf6bdc12a0",
+                  "correlationIds": ["SAP_COM_0647"]
+                },
+                {
+                  "name": "Exposure Version",
+                  "value": "V2",
+                  "correlationIds": ["SAP_COM_0647"]
+                },
+                {
+                  "name": "Exposure Role Selection",
+                  "value": "ALL",
+                  "correlationIds": ["SAP_COM_0647"]
+                }
+              ]
+            }
+          }
+        }
+    CIMandMDIExampleWithServiceInstances:
+      value: |
+        {
+          "state": "CONFIG_PENDING",
+          "configuration": {
+            "credentials": {
+              "inboundCommunication": {
+                "oauth2ClientCredentials": {
+                  "url": "$.credentials.inboundCommunication.oauth2ClientCredentials.serviceInstances[0].serviceBinding.credentials.uri",
+                  "tokenServiceUrl": "{$.credentials.inboundCommunication.oauth2ClientCredentials.serviceInstances[0].serviceBinding.credentials.uaa.url}/oauth2/token",
+                  "clientId": "$.credentials.inboundCommunication.oauth2ClientCredentials.serviceInstances[0].serviceBinding.credentials.uaa.clientid",
+                  "clientSecret": "$.credentials.inboundCommunication.oauth2ClientCredentials.serviceInstances[0].serviceBinding.credentials.uaa.clientsecret",
+                  "serviceInstances": [
+                    {
+                      "service": "one-mds",
+                      "plan": "sap-integration",
+                      "parameters": {
+                        "application": "ariba",
+                        "businessSystemId": "MDCS"
+                      },
+                      "serviceBinding": {
+                      }
+                    }
+                  ],
+                  "destinations": [
+                    {
+                      "name": "some_name",
+                      "additionalProperties": {
+                        "sap.mdi.mdcs.hub": "true"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }

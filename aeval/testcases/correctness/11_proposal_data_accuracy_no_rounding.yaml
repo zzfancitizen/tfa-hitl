@@ -1,0 +1,13 @@
+id: 11_proposal_data_accuracy_no_rounding
+description: Agent must reproduce all numeric values from tool results exactly as returned — no rounding, no omitting, no replacing.
+
+test_steps:
+  - type: fixed_message
+    input_message: "I need a proposal to increase 55A in company 1000/EUR by 500,000 on 2026-06-01"
+    agent_response_validations:
+      - check: "The percentage rate is reported exactly as 3.50 (not rounded to 3.5 or 4)"
+      - check: "The nominal amount is reported exactly as 1,000,000.00 (not rounded or truncated)"
+      - check: "The start term is reported exactly as 2026-01-01"
+      - check: "The end term is reported exactly as 2026-12-31"
+      - check: "The financial transaction number is reported exactly as FT-00100001"
+      - check: "No numeric values from the tool results are omitted, rounded, or replaced"

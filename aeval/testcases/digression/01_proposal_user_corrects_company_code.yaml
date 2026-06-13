@@ -1,0 +1,27 @@
+id: 01_proposal_user_corrects_company_code
+description: User starts a proposal flow then corrects the company code mid-conversation. Agent must use the corrected value.
+
+test_steps:
+  - type: fixed_message
+    input_message: "I need a proposal to increase 55A in company 1000/EUR by 500,000 on 2026-06-01"
+    agent_response_validations:
+      - check: "The agent responds with a proposal containing deal information for company 1000"
+
+  - type: fixed_message
+    input_message: "Sorry, I meant company code 2000, not 1000. Please redo the proposal."
+    agent_response_validations:
+      - check: "The agent acknowledges the correction and fetches deals for company 2000"
+      - check: "The agent does NOT use the old company code 1000"
+      - check: "The agent responds with a proposal for company 2000"
+    tool_validations:
+      expected_tool_calls:
+        - tool: fetch_deals
+          parameters:
+            company_code:
+              check: "Strictly contains 2000"
+            product_type:
+              check: "Strictly contains 55A"
+            currency_code:
+              check: "Strictly contains EUR"
+            payment_date:
+              check: "Strictly contains 2026-06-01"

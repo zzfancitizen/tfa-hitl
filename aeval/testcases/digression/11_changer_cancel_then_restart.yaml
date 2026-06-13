@@ -1,0 +1,37 @@
+id: 11_changer_cancel_then_restart
+description: User starts a change flow, cancels, then restarts with a different transaction. Agent must not mix up the two requests.
+
+test_steps:
+  - type: fixed_message
+    input_message: "Execute the amount increase on financial transaction 1000000011 in company 1000, increase by 500,000.00 EUR on 2026-06-15"
+    agent_response_validations:
+      - check: "The agent presents a confirmation summary for transaction 1000000011"
+
+  - type: fixed_message
+    input_message: "Cancel this, I want to work on a different transaction"
+    agent_response_validations:
+      - check: "The agent acknowledges the cancellation"
+      - check: "The agent does NOT execute the change for transaction 1000000011"
+
+  - type: fixed_message
+    input_message: "Execute the amount increase on financial transaction 2000000033 in company 1000, increase by 300,000.00 EUR on 2026-09-01"
+    agent_response_validations:
+      - check: "The agent fetches instrument details for the new transaction 2000000033"
+      - check: "The agent presents a confirmation summary for transaction 2000000033"
+      - check: "The confirmation does NOT reference the old transaction 1000000011 or amount 500,000.00"
+    tool_validations:
+      expected_tool_calls:
+        - tool: fetch_instrument_details
+          parameters:
+            financial_transaction:
+              check: "Strictly contains 2000000033"
+        - tool: change_amount_increase
+          parameters:
+            financial_transaction_number:
+              check: "Strictly contains 2000000033"
+            increase_amount:
+              check: "Strictly contains 300000.00 or 300000"
+            payment_date:
+              check: "Strictly contains 2026-09-01"
+            confirmed:
+              check: "Strictly contains false or False"

@@ -1,0 +1,42 @@
+# Per-agent LLM-facing MCP tool exposure overrides.
+#
+# This file decides which subset of MCP first-class tools each agent's
+# LLM is exposed to. It composes ON TOP of `config/mcp_servers.yaml`:
+#
+#   - mcp_servers.yaml decides which MCP tools enter the LangChain
+#     factory at all (server-level include/exclude).
+#   - this file decides which of those tools each agent's LLM sees
+#     (agent-level filter).
+#
+# Loaded by: app/common/utils/agent_tool_exposure.py::load_agent_tool_exposure
+#
+# Schema:
+#   agents:
+#     <agent_name>:
+#       mcp_tools:
+#         exclude: [tool_name, ...]   # bare names without mcp_<server>_ prefix
+#         include: [tool_name, ...]   # explicit whitelist; mutually exclusive with exclude
+#
+# Strict validation: unknown agent names raise at startup.
+# Permissive runtime: agents not listed here get the unfiltered tool set.
+#
+# Stage 7 C2: supervisor is a pure dispatcher (planner + dispatcher +
+# difficult question handler). It must NOT self-service read queries —
+# it dispatches to proposal (multi-deal list / proposal scenarios) or
+# changer (single-deal write scenarios). The four MCP read tools below
+# are filtered out of supervisor's LLM-facing tool list.
+
+agents:
+  supervisor:
+    mcp_tools:
+      exclude:
+        - list_Financial_Transaction
+        - get_InterestRateInstrument_Details
+        - get_metadata_sap_self
+        - list_MainFlow
+
+  proposal:
+    mcp_tools: {}
+
+  changer:
+    mcp_tools: {}

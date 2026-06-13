@@ -1,0 +1,24 @@
+capable:
+  - model: sap/anthropic--claude-4.7-opus
+    priority: 1
+  - model: sap/anthropic--claude-4.6-opus
+    priority: 2
+  - model: sap/anthropic--claude-4.6-sonnet
+    priority: 3
+
+fast:
+  - model: sap/anthropic--claude-4.6-sonnet
+    priority: 1
+  - model: sap/anthropic--claude-4.7-opus
+    priority: 2
+
+agent_tiers:
+  supervisor: capable
+  proposal: fast
+  changer: capable
+
+router:
+  num_retries: 2
+  timeout: 120.0
+  allowed_fails: 3
+  cooldown_time: 60.0

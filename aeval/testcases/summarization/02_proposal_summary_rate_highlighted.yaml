@@ -1,0 +1,10 @@
+id: 02_proposal_summary_rate_highlighted
+description: We test that the proposal summary highlights the percentage rate and explains its significance for borrowing cost.
+
+test_steps:
+  - type: fixed_message
+    input_message: "I need a proposal to increase 55A in company 1000/EUR by 500,000 on 2026-06-01"
+    agent_response_validations:
+      - check: "The response highlights the percentage rate of 3.50% as a key factor in the proposal"
+      - check: "The response explains the rate's relevance to borrowing cost or cost-effectiveness"
+      - check: "The rate is presented clearly, not buried in raw data"

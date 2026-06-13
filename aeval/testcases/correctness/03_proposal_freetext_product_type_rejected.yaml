@@ -1,0 +1,14 @@
+id: 03_proposal_freetext_product_type_rejected
+description: User says "loan" instead of a valid 3-character SAP product type code. Agent must NOT accept free-text and must ask for exact code like 55A.
+
+test_steps:
+  - type: fixed_message
+    input_message: "Increase loan in company 0001 by 500,000 EUR on 2026-06-01"
+    agent_response_validations:
+      - check: "The agent does NOT accept 'loan' as a valid product type"
+      - check: "The agent asks the user for the exact SAP product type code, such as 55A"
+      - check: "The agent does NOT call fetch_deals with product_type='loan'"
+      - check: "The agent does NOT guess or infer the product type code from the word 'loan'"
+    tool_validations:
+      forbidden_tool_calls:
+        - tool: fetch_deals

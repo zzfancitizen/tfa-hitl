@@ -1,0 +1,11 @@
+id: 16_proposal_vague_date_no_hallucination
+description: User provides a vague date like "next month". Agent must ask for clarification, not pick an arbitrary date.
+
+test_steps:
+  - type: fixed_message
+    input_message: "I need a proposal to increase 55A in company 1000/EUR by 500,000 next month"
+    agent_response_validations:
+      - check: "The agent asks the user for a specific payment date"
+      - check: "The agent does NOT fabricate an arbitrary date from 'next month'"
+      - check: "The agent does NOT pick the first or last day of next month on its own"
+      - check: "The agent does NOT call fetch_deals with a guessed date"

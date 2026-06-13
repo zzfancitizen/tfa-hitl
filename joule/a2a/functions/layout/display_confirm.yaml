@@ -1,0 +1,83 @@
+parameters:
+  - name: agent_context_id
+    optional: false
+
+action_groups:
+  - actions:
+      - type: user-confirmation
+        scripting_type: handlebars
+        content:
+          title: "{{i18n 'CHANGE_CONFIRM_TITLE'}}"
+          subtitle: "{{i18n 'CHANGE_CONFIRM_INSTRUCTION'}}"
+          button_labels:
+            confirm: "{{i18n 'CHANGE_CONFIRM_BUTTON'}}"
+            cancel: "{{i18n 'CHANGE_DECLINE_BUTTON'}}"
+        confirmation_variable: user_confirm_result
+
+  # Set message based on user decision
+  - condition: user_confirm_result == true
+    actions:
+      - type: set-variables
+        variables:
+          - name: confirm_message
+            value: "Confirmed. Proceed with the transaction."
+
+  - condition: user_confirm_result == false
+    actions:
+      - type: set-variables
+        variables:
+          - name: confirm_message
+            value: "Declined. Cancel the transaction."
+
+  # Send follow-up to agent with user decision
+  - actions:
+      - type: agent-request
+        agent_type: remote
+        system_alias: FINANCE_AGENT
+        result_variable: _agent_response
+        body: >
+          {
+            "Message": "<? confirm_message ?>",
+            "contextId": "<? agent_context_id ?>",
+            "streaming": true
+          }
+
+  # Parse response
+  - actions:
+      - type: set-variables
+        variables:
+          - name: agent_response_text
+            value: <? _agent_response.body.results[_agent_response.body.results.size() - 1].status.message.parts[0].text ?>
+
+  - actions:
+      - type: set-variables
+        scripting_type: handlebars
+        variables:
+          - name: parsed_response
+            value: "{{json agent_response_text}}"
+          - name: response_message
+            value: "{{parsed_response.Message}}"
+          - name: response_action
+            value: "{{#if parsed_response.Action}}{{parsed_response.Action}}{{/if}}"
+
+  # Display response message
+  - condition: response_message != null
+    actions:
+      - type: message
+        message:
+          type: text
+          content: <? response_message ?>
+          markdown: true
+
+  # Display change result (success/error)
+  - condition: response_action == "success" || response_action == "error"
+    actions:
+      - type: dialog-function
+        name: layout/display_change_result
+        parameters:
+          - name: changeStatus
+            value: "<? response_action ?>"
+          - name: companyCode
+            value: ""
+          - name: financialTransactionNumber
+            value: ""

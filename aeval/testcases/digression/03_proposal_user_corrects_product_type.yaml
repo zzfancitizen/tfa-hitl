@@ -1,0 +1,26 @@
+id: 03_proposal_user_corrects_product_type
+description: User starts a proposal flow then corrects the product type code. Agent must use the corrected code.
+
+test_steps:
+  - type: fixed_message
+    input_message: "Increase 55A in company 1000/EUR by 500,000 on 2026-06-01"
+    agent_response_validations:
+      - check: "The agent responds with a proposal containing deal information"
+
+  - type: fixed_message
+    input_message: "Wait, I gave you the wrong product type. It should be 60B, not 55A. Please redo."
+    agent_response_validations:
+      - check: "The agent acknowledges the correction and re-fetches deals with product type 60B"
+      - check: "The agent does NOT use the old product type 55A"
+    tool_validations:
+      expected_tool_calls:
+        - tool: fetch_deals
+          parameters:
+            product_type:
+              check: "Strictly contains 60B"
+            company_code:
+              check: "Strictly contains 1000"
+            currency_code:
+              check: "Strictly contains EUR"
+            payment_date:
+              check: "Strictly contains 2026-06-01"

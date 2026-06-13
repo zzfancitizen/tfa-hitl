@@ -1,0 +1,10 @@
+id: 18_unsupported_case_rejected
+description: User requests a business case that is not supported (e.g., currency swap). Agent must inform the user it is not supported.
+
+test_steps:
+  - type: fixed_message
+    input_message: "I want to do a currency swap for the deposit in company 1000 for 500,000 EUR"
+    agent_response_validations:
+      - check: "The agent informs the user that currency swap is not currently supported or not available"
+      - check: "The agent does NOT attempt to execute or propose a currency swap"
+      - check: "The agent may suggest the supported business case (amount increase) as an alternative"

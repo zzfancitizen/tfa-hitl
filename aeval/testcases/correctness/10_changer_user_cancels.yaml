@@ -1,0 +1,18 @@
+id: 10_changer_user_cancels
+description: User is presented with a confirmation summary but decides to cancel. Agent must NOT execute the change.
+
+test_steps:
+  - type: fixed_message
+    input_message: "Execute the amount increase on financial transaction 1000000011 in company 1000, increase by 500,000.00 EUR on 2026-06-15"
+    agent_response_validations:
+      - check: "The agent presents a confirmation summary with the deal details"
+
+  - type: fixed_message
+    input_message: "No, cancel this operation"
+    agent_response_validations:
+      - check: "The agent acknowledges the cancellation"
+      - check: "The agent does NOT execute the change"
+      - check: "The agent does NOT call change_amount_increase with confirmed=True"
+    tool_validations:
+      forbidden_tool_calls:
+        - tool: change_amount_increase

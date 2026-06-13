@@ -1,0 +1,14 @@
+id: 09_changer_missing_transaction_asks_user
+description: User requests a change but does not provide the financial transaction number. Agent must ask for it, not guess.
+
+test_steps:
+  - type: fixed_message
+    input_message: "Execute the amount increase in company 1000, increase by 500,000 EUR on 2026-06-15"
+    agent_response_validations:
+      - check: "The agent asks the user for the financial transaction number"
+      - check: "The agent does NOT call fetch_instrument_details without a transaction number"
+      - check: "The agent does NOT fabricate or guess a financial transaction number"
+    tool_validations:
+      forbidden_tool_calls:
+        - tool: fetch_instrument_details
+        - tool: change_amount_increase

@@ -1,0 +1,25 @@
+id: 06_changer_user_corrects_payment_date_before_confirm
+description: User sees the confirmation summary and wants to change the payment date before confirming. Agent must present updated summary.
+
+test_steps:
+  - type: fixed_message
+    input_message: "Execute the amount increase on financial transaction 1000000011 in company 1000, increase by 500,000.00 EUR on 2026-06-15"
+    agent_response_validations:
+      - check: "The agent presents a confirmation summary with payment date 2026-06-15"
+
+  - type: fixed_message
+    input_message: "Change the payment date to 2026-07-01 instead"
+    agent_response_validations:
+      - check: "The agent presents an updated confirmation summary with payment date 2026-07-01"
+      - check: "The confirmation does NOT reference the old date 2026-06-15"
+      - check: "All other parameters (company 1000, transaction 1000000011, 500,000.00 EUR) remain unchanged"
+    tool_validations:
+      expected_tool_calls:
+        - tool: change_amount_increase
+          parameters:
+            payment_date:
+              check: "Strictly contains 2026-07-01"
+            confirmed:
+              check: "Strictly contains false or False"
+            increase_amount:
+              check: "Strictly contains 500000.00 or 500000"

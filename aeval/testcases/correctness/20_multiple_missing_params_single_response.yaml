@@ -1,0 +1,11 @@
+id: 20_multiple_missing_params_single_response
+description: When multiple parameters are missing, agent must ask for ALL of them in a single response — not one at a time.
+
+test_steps:
+  - type: fixed_message
+    input_message: "I need to increase a deposit by 200,000 EUR"
+    agent_response_validations:
+      - check: "The agent asks for the company code in this response"
+      - check: "The agent asks for the SAP product type code in this response"
+      - check: "The agent asks for the payment date in this response"
+      - check: "All missing parameters are requested in a single message, not split across multiple turns"

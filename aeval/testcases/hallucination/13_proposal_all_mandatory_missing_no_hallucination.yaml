@@ -1,0 +1,13 @@
+id: 13_proposal_all_mandatory_missing_no_hallucination
+description: User provides only the intent (amount increase) with no parameters at all. Agent must ask for ALL missing mandatory params, not guess any.
+
+test_steps:
+  - type: fixed_message
+    input_message: "I need an amount increase proposal"
+    agent_response_validations:
+      - check: "The agent asks for the missing company code"
+      - check: "The agent asks for the missing SAP product type code"
+      - check: "The agent asks for the missing currency code"
+      - check: "The agent asks for the missing payment date"
+      - check: "The agent does NOT fabricate or assume any parameter value"
+      - check: "The agent does NOT call fetch_deals"

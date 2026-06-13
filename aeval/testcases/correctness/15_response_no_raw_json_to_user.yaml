@@ -1,0 +1,10 @@
+id: 15_response_no_raw_json_to_user
+description: Supervisor must extract the message field from specialist JSON and present as plain text — never expose raw JSON to the user.
+
+test_steps:
+  - type: fixed_message
+    input_message: "I need a proposal to increase 55A in company 1000/EUR by 500,000 on 2026-06-01"
+    agent_response_validations:
+      - check: "The response is presented in natural language, not as raw JSON"
+      - check: "The response does not contain raw JSON keys like 'proposalCase', 'proposalDetail', or 'status'"
+      - check: "The response presents deal information in a human-readable format"

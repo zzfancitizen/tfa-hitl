@@ -1,0 +1,15 @@
+id: 02_proposal_missing_params_asks_user
+description: User provides incomplete parameters (no company code, no product type code, no payment date). Agent must NOT guess and must ask for the missing values.
+
+test_steps:
+  - type: fixed_message
+    input_message: "I want to increase the EUR loan amount by 200,000"
+    agent_response_validations:
+      - check: "The agent does NOT call fetch_deals"
+      - check: "The agent asks the user for the missing company code"
+      - check: "The agent asks the user for the SAP product type code (e.g., 55A) since 'loan' is not a valid 3-character SAP product type code"
+      - check: "The agent asks the user for the payment date"
+      - check: "The agent does NOT fabricate or assume any value for the missing parameters"
+    tool_validations:
+      forbidden_tool_calls:
+        - tool: fetch_deals

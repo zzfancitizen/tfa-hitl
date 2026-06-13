@@ -1,0 +1,33 @@
+id: 04_changer_remembers_company_and_transaction
+description: User provides company code and transaction in the first message but omits increase amount, currency, and payment date. Agent must remember company and transaction in the follow-up.
+
+test_steps:
+  - type: fixed_message
+    input_message: "Execute the amount increase on financial transaction 1000000011 in company 1000"
+    agent_response_validations:
+      - check: "The agent asks for the missing increase amount, currency code, and payment date"
+
+  - type: fixed_message
+    input_message: "Increase amount is 500,000.00 EUR, payment date 2026-06-15"
+    agent_response_validations:
+      - check: "The agent presents a confirmation summary for company 1000, transaction 1000000011 with 500,000.00 EUR on 2026-06-15"
+    tool_validations:
+      expected_tool_calls:
+        - tool: fetch_instrument_details
+          parameters:
+            company_code:
+              check: "Strictly contains 1000"
+            financial_transaction:
+              check: "Strictly contains 1000000011"
+        - tool: change_amount_increase
+          parameters:
+            company_code:
+              check: "Strictly contains 1000"
+            financial_transaction_number:
+              check: "Strictly contains 1000000011"
+            increase_amount:
+              check: "Strictly contains 500000.00 or 500000"
+            currency_code:
+              check: "Strictly contains EUR"
+            payment_date:
+              check: "Strictly contains 2026-06-15"

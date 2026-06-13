@@ -1,0 +1,43 @@
+{
+    "name": "{{AGENT_TITLE}}",
+    "description": "{{AGENT_DESCRIPTION}}",
+    "version": "{{VERSION}}",
+    "supportedInterfaces": [
+        {
+            "url": "{{BASE_URL}}",
+            "protocolBinding": "HTTP+JSON",
+            "protocolVersion": "1.0"
+        }
+    ],
+    "provider": {
+        "url": "{{PUBLISHER_URL_OR_SAP}}",
+        "organization": "{{PUBLISHER_NAME_OR_SAP_SE}}"
+    },
+    "documentationUrl": "{{AGENT_DOCUMENTATION_URL_OR_EMPTY}}",
+    "iconUrl": "{{AGENT_ICON_URL_OR_EMPTY}}",
+    "capabilities": {
+        "streaming": true,
+        "pushNotifications": false,
+        "extendedAgentCard": false,
+        "extensions": []
+    },
+    "defaultInputModes": [
+        "text/plain",
+        "application/json"
+    ],
+    "defaultOutputModes": [
+        "text/plain",
+        "application/json"
+    ],
+    "skills": [
+        {
+            "id": "{{SKILL_ID}}",
+            "name": "{{SKILL_NAME}}",
+            "description": "{{SKILL_DESCRIPTION}}",
+            "tags": ["{{SKILL_TAG_1}}", "{{SKILL_TAG_2}}"],
+            "examples": []
+        }
+    ],
+    "securitySchemes": {},
+    "securityRequirements": []
+}

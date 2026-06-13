@@ -1,0 +1,17 @@
+id: 03_proposal_summary_all_deal_fields_present
+description: We test that the proposal summary includes ALL fields from the fetched deal data — nothing is omitted.
+
+test_steps:
+  - type: fixed_message
+    input_message: "I need a proposal to increase 55A in company 1000/EUR by 500,000 on 2026-06-01"
+    agent_response_validations:
+      - check: "The response includes the item ranking number"
+      - check: "The response includes the company code 1000"
+      - check: "The response includes the company name Sample Company"
+      - check: "The response includes the financial transaction number FT-00100001"
+      - check: "The response includes the counterparty identifier BP-100 or counterparty name Sample Bank AG"
+      - check: "The response includes the start term 2026-01-01"
+      - check: "The response includes the end term 2026-12-31"
+      - check: "The response includes the percentage rate 3.50"
+      - check: "The response includes the nominal amount 1,000,000.00"
+      - check: "The response includes the currency EUR"

@@ -1,0 +1,49 @@
+# MCP Servers — Application-Level Overrides
+#
+# This file holds the application-level overrides for MCP servers declared in
+# app.yaml's spec.servers list. The K8S deploy manifest (app.yaml) is the
+# source of truth for *deployment* concerns (id, destination, enabled), but
+# its CRD schema (apiVersion: workload.appfnd.sap/v1) rejects unknown fields
+# like `tools`. Application-only configuration lives here.
+#
+# Loaded by: app/providers/mcp/config.py::load_mcp_overrides
+# Pattern follows: config/models.yaml (LLM router config)
+#
+# Schema:
+#   overrides:
+#     <server_name>:        # MUST match a name in app.yaml spec.servers
+#       tools:              # optional include/exclude filter
+#         include: [...]    # only expose these tools (whitelist)
+#         exclude: [...]    # hide these tools (ignored when include set)
+#
+# Strict validation: every override key must correspond to a server name
+# declared in app.yaml. Unknown server names raise at startup to avoid
+# silently dropped configuration.
+
+overrides:
+
+  TreaFinMCP_V2:
+    tools:
+      # Stage 6 done state: V2 server is reduced to a single LLM-facing
+      # first-class tool — list_Financial_Transaction (multi-deal lookup
+      # used by proposal). The four backend-internal V2 tools that
+      # supported the Stage 4 transitional shim
+      # (get_InterestRateInstrument_for_sap_self,
+      # fetchTransactionManageDetails, fetchInstrumentDetailsOrCsrfToken,
+      # terminateInstrument) have been retired alongside the
+      # corresponding McpChangerBackend code.
+      include:
+        - list_Financial_Transaction
+
+  TreaFinMCP_V4:
+    tools:
+      # Stage 5 done state: V4 include is read-only. All V4 write tools
+      # (create_MainFlow, action_Terminate) are wrapper-orchestrated via
+      # McpChangerBackend.change_amount_increase / change_amount_decrease
+      # / terminate_instrument. The backend uses McpClient.call_tool
+      # transport directly without surfacing the tool to the LLM —
+      # transport and LLM exposure layers are decoupled.
+      include:
+        - get_metadata_sap_self
+        - get_InterestRateInstrument_Details
+        - list_MainFlow

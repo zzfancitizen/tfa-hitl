@@ -1,0 +1,117 @@
+parameters:
+  - name: proposals
+    optional: true
+  - name: proposalCase
+    optional: false
+
+action_groups:
+
+# Amount Increase — Proposals list
+  - condition: proposalCase == "amount_increase" && proposals != null && proposals != "null" && proposals.size() > 0
+    actions:
+      - type: message
+        scripting_type: handlebars
+        message: |-
+          {
+            "type": "list",
+            "content": {
+              "title": "{{i18n 'PROPOSAL_LIST_TITLE'}}",
+              "subtitle": "{{i18n 'PROPOSAL_CASE_AMOUNT_INCREASE'}}",
+              "imageUrl": "sap-icon://expense-report",
+              "buttons": [
+                {
+                  "type": "navigation",
+                  "title": "{{i18n 'NAV_TO_ALL_DEALS_TITLE'}}",
+                  "navigation_target": {
+                    "ibnParams": {
+                      "CompanyCode": "{{proposals.[0].companyCode}}",
+                      "FinancialTransaction": "[{{#eachJoin proposals}}{{this.financialTransactionNumber}},{{/eachJoin}}]"
+                    },
+                    "ibnTarget": {
+                      "semanticObject": "FinancialTransaction",
+                      "action": "manage"
+                    }
+                  }
+                }
+              ],
+              "elements": [
+                {{#eachJoin proposals}}
+                  {
+                    "title": "{{i18n 'PROPOSAL_LABEL_DEAL'}}: {{this.companyCode}}/{{this.financialTransactionNumber}}",
+                    "buttons": [
+                      {
+                        "type": "postback",
+                        "title": "{{i18n 'SELECT'}}",
+                        "text":"{{i18n 'USE_PROPOSAL' this.companyCode this.financialTransactionNumber}}",
+                        "value": "I want to run case {{../proposalCase}} with this deal: company code is {{this.companyCode}}, transaction number is {{this.financialTransactionNumber}} and increase amount is {{this.increaseAmount}} and currency is {{this.nominalAmountCurrency}}. Payment date is {{this.paymentDate}}."
+                      },
+                      {
+                        "type": "navigation",
+                        "title": "{{i18n 'NAV_TO'}}",
+                        "navigation_target": {
+                          "ibnParams": {
+                            "CompanyCode": "{{this.companyCode}}",
+                            "FinancialTransaction": "{{this.financialTransactionNumber}}"
+                          },
+                          "ibnTarget": {
+                            "semanticObject": "FinancialTransaction",
+                            "action": "display"
+                          }
+                        }
+                      }
+                    ],
+                    "description": "- {{i18n 'PROPOSAL_LABEL_COMPANY_CODE'}}: {{this.companyCode}}({{this.companyCodeName}})\n- {{i18n 'PROPOSAL_LABEL_COUNTERPARTY'}}: {{this.counterparty}}({{this.counterpartyName}})\n- {{i18n 'PROPOSAL_LABEL_TERM'}}: {{this.startTerm}} - {{this.endTerm}}",
+                    "sections": [
+                      {
+                        "title": "{{i18n 'PROPOSAL_SECTION_DEAL_INFO'}}",
+                        "attributes": [
+                          {{#if this.interestReference}}
+                          { "label": "{{i18n 'PROPOSAL_LABEL_REFERENCE_RATE'}}", "value": "{{this.interestReference}} + {{this.interestMarkupMarkdownValue}}%" },
+                          {{else}}
+                          { "label": "{{i18n 'PROPOSAL_LABEL_RATE'}}", "value": "{{this.percentageRate}}%" },
+                          {{/if}}
+                          { "label": "{{i18n 'PROPOSAL_LABEL_PRINCIPAL'}}", "value": "{{this.amountInTransactionCurrency}} {{this.nominalAmountCurrency}}" }
+                        ]
+                      }
+                    ]
+                  }
+                {{/eachJoin}}
+              ]
+            }
+          }
+
+# Premature Repayment case
+  - condition: proposalCase == "premature" && proposals != null && proposals != "null" && proposals.size() > 0
+    actions:
+      - type: message
+        scripting_type: handlebars
+        message: |-
+          {
+            "type": "list",
+            "content": {
+              "title": "{{i18n 'PROPOSAL_LIST_TITLE'}}",
+              "subtitle": "{{i18n 'PROPOSAL_CASE_PREMATURE'}}",
+              "imageUrl": "sap-icon://expense-report",
+              "elements": [
+                {{#eachJoin proposals}}
+                  {
+                    "title": "{{i18n 'PROPOSAL_LABEL_DEAL'}}: {{this.companyCode}}/{{this.financialTransactionNumber}} | {{i18n 'PROPOSAL_LABEL_RATE'}}: {{this.percentageRate}}%",
+                    "buttons": [],
+                    "description": "- {{i18n 'PROPOSAL_LABEL_COMPANY_CODE'}}: {{this.companyCode}}({{this.companyCodeName}})\n- {{i18n 'PROPOSAL_LABEL_TRANSACTION_NUMBER'}}: {{this.financialTransactionNumber}}\n- {{i18n 'PROPOSAL_LABEL_COUNTERPARTY'}}: {{this.counterparty}}({{this.counterpartyName}})\n- {{i18n 'PROPOSAL_LABEL_TERM'}}: {{this.startTerm}} - {{this.endTerm}}\n- {{i18n 'PROPOSAL_LABEL_RATE'}}: {{this.percentageRate}}%",
+                    "sections": [
+                      {
+                        "title": "{{i18n 'PROPOSAL_SECTION_DEAL_INFO'}}",
+                        "attributes": [
+                          { "label": "{{i18n 'PROPOSAL_LABEL_COMPANY_CODE'}}", "value": "{{this.companyCode}}({{this.companyCodeName}})" },
+                          { "label": "{{i18n 'PROPOSAL_LABEL_TRANSACTION_NUMBER'}}", "value": "{{this.financialTransactionNumber}}" },
+                          { "label": "{{i18n 'PROPOSAL_LABEL_COUNTERPARTY'}}", "value": "{{this.counterparty}}({{this.counterpartyName}})" },
+                          { "label": "{{i18n 'PROPOSAL_LABEL_TERM'}}", "value": "{{this.startTerm}} - {{this.endTerm}}" },
+                          { "label": "{{i18n 'PROPOSAL_LABEL_RATE'}}", "value": "{{this.percentageRate}}%" }
+                        ]
+                      }
+                    ]
+                  }
+                {{/eachJoin}}
+              ]
+            }
+          }

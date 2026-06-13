@@ -1,0 +1,21 @@
+# agent-e2e-replay SKILL local .gitignore
+#
+# Override root .gitignore where needed; keep run artifacts out of git.
+
+# Local env (real secrets) — already caught by root `.env*` rule, restated here for clarity.
+.env
+
+# Run artifacts
+out/
+*.json.tmp
+
+# IMPORTANT: root .gitignore has `.env*` which would swallow .env.example too.
+# Re-include it so the template is committable:
+!.env.example
+
+# IMPORTANT: root .gitignore line 216 has `scripts/` (no leading slash) which
+# matches scripts/ at ANY depth — including this SKILL's own scripts/ folder.
+# Re-include the SKILL's scripts so they are committable; still ignore caches.
+!scripts/
+!scripts/*.py
+scripts/__pycache__/

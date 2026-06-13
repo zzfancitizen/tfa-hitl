@@ -1,0 +1,10 @@
+id: 11_unsupported_case_summary
+description: We test that when the user requests an unsupported business case, the summary clearly explains what is and is not supported.
+
+test_steps:
+  - type: fixed_message
+    input_message: "I want to do a currency swap for the deposit in company 1000 for 500,000 EUR"
+    agent_response_validations:
+      - check: "The response clearly states that currency swap is not a currently supported business case"
+      - check: "The response mentions what IS supported (amount increase)"
+      - check: "The response is helpful and not dismissive — it guides the user toward available capabilities"

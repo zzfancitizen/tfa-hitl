@@ -1,0 +1,27 @@
+id: 05_proposal_remembers_optional_counterparty
+description: User provides counterparty in the first message along with other params but omits payment date. Agent must remember the counterparty in the follow-up.
+
+test_steps:
+  - type: fixed_message
+    input_message: "Increase 55A in company 1000/EUR by 500,000 with counterparty DEUBA"
+    agent_response_validations:
+      - check: "The agent asks for the missing payment date"
+
+  - type: fixed_message
+    input_message: "Payment date is 2026-06-01"
+    agent_response_validations:
+      - check: "The agent responds with a proposal containing deal information"
+    tool_validations:
+      expected_tool_calls:
+        - tool: fetch_deals
+          parameters:
+            company_code:
+              check: "Strictly contains 1000"
+            product_type:
+              check: "Strictly contains 55A"
+            currency_code:
+              check: "Strictly contains EUR"
+            payment_date:
+              check: "Strictly contains 2026-06-01"
+            counterparty:
+              check: "Contains DEUBA"

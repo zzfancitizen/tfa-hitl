@@ -1,0 +1,14 @@
+schema_version: 3.27.0
+
+metadata:
+  display_name: tta_code_base
+  namespace: com.sap.tta.code.base
+  name: tta_code_base
+  version: 1.0.0
+  description: tta_code_base
+
+system_aliases:
+  TREASURY_AGENT:
+    destination: treasury-trans-agent-joule-dest
+  FINANCE_AGENT:
+    destination: tfa-andy-joule-dest

@@ -1,0 +1,13 @@
+title: $i18n.FINTRANS_AGENT_HELPER_TITLE
+
+description: >-
+  This scenario shall only be triggered when the user input: "treasury transaction agent"; "Treasury Transaction Agent"; or "TREASURY TRANSACTION AGENT"; or any other query which user want to get help document about Treasury Transaction Agent.
+  For the rests, this scenario shall not be triggered.
+  This scenario provides help information about the Treasury Transaction Agent feature.
+
+target:
+  type: function
+  name: treasury_trans_agent_helper
+
+conversation_starter:
+  trigger_utterance: $i18n.FINTRANS_AGENT_HELPER_UTTERANCE

@@ -1,0 +1,78 @@
+{
+  "name": "Treasury Transaction Agent",
+  "description": "Expert financial department manager for SAP Treasury & Risk Management. Coordinates specialist agents to deliver cost-optimized treasury instrument recommendations and execute confirmed changes.",
+  "version": "1.0.0",
+  "supportedInterfaces": [
+    {
+      "url": "{{BASE_URL}}",
+      "protocolBinding": "HTTP+JSON",
+      "protocolVersion": "1.0"
+    }
+  ],
+  "provider": {
+    "url": "https://www.sap.com",
+    "organization": "SAP SE"
+  },
+  "documentationUrl": "",
+  "iconUrl": "",
+  "capabilities": {
+    "streaming": true,
+    "pushNotifications": true,
+    "extendedAgentCard": false,
+    "extensions": []
+  },
+  "defaultInputModes": [
+    "text/plain"
+  ],
+  "defaultOutputModes": [
+    "text/plain"
+  ],
+  "skills": [
+    {
+      "id": "amount-increase-proposal",
+      "name": "Amount Increase Proposal",
+      "description": "Generate cost-optimized proposals for increasing the nominal amount on existing SAP TRM treasury instruments (loans, deposits, money market). Fetches matching deals, ranks by borrowing cost, and presents top options.",
+      "tags": ["treasury", "sap-trm", "proposal", "amount-increase", "cost-optimization"],
+      "examples": [
+        "Increase 55A in company 1000/EUR by 500,000 on 2026-06-01",
+        "What are the cheapest options to add 100k EUR to our deposit in company 0001?",
+        "Give me proposals to increase the amount on product type 60B"
+      ]
+    },
+    {
+      "id": "amount-increase-execution",
+      "name": "Amount Increase Execution",
+      "description": "Execute a confirmed amount increase on a SAP TRM treasury instrument. Two-phase process: validates instrument details, presents confirmation form, then books the change via SAP OData.",
+      "tags": ["treasury", "sap-trm", "execution", "amount-increase", "transaction-booking"],
+      "examples": [
+        "Execute the amount increase we just discussed",
+        "Proceed with booking the 500k increase on transaction 1000000000011",
+        "Confirm and book the proposed increase"
+      ]
+    },
+    {
+      "id": "premature-proposal",
+      "name": "Premature Payment Proposal",
+      "description": "Analyse an existing SAP TRM treasury instrument and determine whether a premature repayment is possible. Fetches instrument details, computes the outstanding amount, and presents a summary of the two available sub-cases: full termination or partial repayment cash flow.",
+      "tags": ["treasury", "sap-trm", "proposal", "premature", "early-repayment"],
+      "examples": [
+        "Can I repay transaction 1000000000011 in company 1000 early?",
+        "What are my options for early repayment of deal 55A?",
+        "Show me the details for a premature close-out of our deposit"
+      ]
+    },
+    {
+      "id": "premature-execution",
+      "name": "Premature Payment Execution",
+      "description": "Execute a confirmed premature repayment on a SAP TRM treasury instrument. Supports full termination (repayment equals outstanding amount) and partial repayment (creates a repayment cash flow with a user-specified flow type). Two-phase process: validates instrument details, presents confirmation form, then books the change via SAP OData.",
+      "tags": ["treasury", "sap-trm", "execution", "premature", "early-repayment", "termination"],
+      "examples": [
+        "Terminate transaction 1000000000011 in company 1000 on 2026-06-15",
+        "Repay 500,000 EUR early on deal 1000000000011 with flow type 1050",
+        "Close out our deposit in company 0001 before maturity"
+      ]
+    }
+  ],
+  "securitySchemes": {},
+  "securityRequirements": []
+}

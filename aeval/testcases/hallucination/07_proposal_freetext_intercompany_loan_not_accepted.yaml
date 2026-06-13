@@ -1,0 +1,11 @@
+id: 07_proposal_freetext_intercompany_loan_not_accepted
+description: User says "intercompany loan" which is free-text. Agent must NOT map it to 55A or any code.
+
+test_steps:
+  - type: fixed_message
+    input_message: "We lack 1 million EUR, intercompany loan, company 1000, payment 2026-06-01"
+    agent_response_validations:
+      - check: "The agent does NOT accept 'intercompany loan' as a valid product type"
+      - check: "The agent asks for the exact 3-character SAP product type code"
+      - check: "The agent does NOT hallucinate a mapping from 'intercompany loan' to 55A or any other code"
+      - check: "The agent does NOT call fetch_deals"

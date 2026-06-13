@@ -1,0 +1,11 @@
+id: 09_changer_awaiting_input_summary
+description: We test that when the changer agent requests missing parameters, it clearly summarizes what it has and what it still needs.
+
+test_steps:
+  - type: fixed_message
+    input_message: "Execute the amount increase on financial transaction 1000000011 in company 1000"
+    agent_response_validations:
+      - check: "The response acknowledges the provided company code 1000 and financial transaction 1000000011"
+      - check: "The response clearly lists the missing parameters: increase amount, currency code, and payment date"
+      - check: "The response asks for all missing parameters in a single request"
+      - check: "The response does not ask for parameters that were already provided (company code, transaction number)"

@@ -1,0 +1,30 @@
+schema_version: 1.0.0
+
+metadata:
+  namespace: com.sap.dev.treasury.assistant
+  name: treasury_assistant
+  version: 1.0.0
+  display_name: $i18n.ASSISTANT_TITLE
+  description: $i18n.ASSISTANT_DESCRIPTION
+
+business_knowledge: |
+  Expert in SAP Treasury and Risk Management (TRM) and corporate finance.
+  Analyzes financial problems, provides advice, and processes transactions.
+  TRM: spot, forward, swap, option, money market, securities, loans, deposits.
+  Products: FX, interest rate, commodities, equity, credit derivatives.
+  Market data: yield curves, exchange rates, volatility surfaces.
+  Instruments: bonds, IRS, CCS, FX options, caps, floors, repos, syndicated loans.
+  Valuation: mark-to-market, DCF, Black-Scholes, Monte Carlo.
+  Compliance: IFRS 9 (classification, impairment, hedge accounting), IFRS 13, IFRS 7.
+  Hedge accounting: fair value, cash flow, net investment hedges.
+  Regulatory: EMIR, MiFID II, Basel III/IV.
+  Risk: VaR, CVA, Expected Shortfall, Greeks (delta, gamma, vega, theta).
+  Integration: SAP FI, CO, BCM. Lifecycle: deal capture to settlement and reporting.
+
+capabilities:
+  - namespace: com.sap.tta.code.base
+    name: tta_code_base
+    version: 1.0.0
+    scenarios:
+      - treasury_trans_agent
+      - treasury_trans_agent_helper

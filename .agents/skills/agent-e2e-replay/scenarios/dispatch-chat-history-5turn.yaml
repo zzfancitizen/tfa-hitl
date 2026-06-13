@@ -1,0 +1,101 @@
+# scenarios/dispatch-chat-history-5turn.yaml
+#
+# Default scenario for agent-e2e-replay. Covers Bug #11 (supervisor flush),
+# Bug #12 (createdAt strict ordering), Bug #13 (cross-turn / cross-pod
+# flush). Drives a 5-turn dispatch conversation against a 2-pod cluster.
+
+name: dispatch-chat-history-5turn
+description: |
+  5-turn dispatch flow against a 2-pod cluster. Exercises supervisor
+  flush + chat_history ordering + cross-pod thread-id handoff.
+
+cluster:
+  num_pods: 2
+  pod_start_port: 5101
+  load_balancer_port: 5100
+  startup_timeout_s: 60
+
+env_required:
+  - AGENT_MEMORY_BASE_URL
+  - AGENT_MEMORY_TOKEN_URL
+  - AGENT_MEMORY_CLIENT_ID
+  - AGENT_MEMORY_CLIENT_SECRET
+  - AGENT_ID
+
+context:
+  thread_id_prefix: "e2e-replay-${RUN_ID}"
+
+turns:
+  - id: T1
+    user_text: "Hello, what can you help me with?"
+  - id: T2
+    user_text: "Compare the cash flow of deal 1010/1000000000018 and 1010/1000000001698."
+    expect_reply_excludes: ["Traceback"]
+  - id: T3
+    user_text: "Use the second one."
+    expect_reply_excludes:
+      - "start fresh"
+      - "Welcome!"
+      - "Let me clarify"
+  - id: T4
+    user_text: "Yes, proceed with amount increase 100000 EUR on 2026-06-15 for that deal."
+    expect_reply_excludes: ["Traceback"]
+  - id: T5
+    user_text: "Yes, confirm."
+    expect_reply_excludes: ["Traceback"]
+
+assertions:
+  protocol:
+    - http_200_per_turn
+    - task_status_completed_per_turn
+    - context_id_echoed_all_turns
+
+  logs:
+    # Bug #11 / Bug #13: supervisor flushes once per turn
+    - kind: regex_count_at_least
+      pattern: "hybrid_checkpointer\\.flushed thread_id=${thread_id_prefix}"
+      min: 5
+    # Healthy flush path — no exceptions raised
+    - kind: regex_count_at_most
+      pattern: "hybrid_checkpointer\\.flush_failed"
+      max: 0
+    # Bug #12: split-batch holds — never see createdCount: 2 (or higher)
+    - kind: regex_count_at_most
+      pattern: "'createdCount': [2-9]"
+      max: 0
+    # Bug #9: sandbox time module shielded — must not leak the unavailable error
+    - kind: regex_count_at_most
+      pattern: "Module 'time' is not available"
+      max: 0
+    # Generic safety: no Traceback in any pod
+    - kind: regex_count_at_most
+      pattern: "Traceback"
+      max: 0
+    # Bug #13 prod-realism: same thread visible in BOTH pod logs
+    - kind: cross_pod_handoff_observed
+      thread_id_var: thread_id_prefix
+      min_pods: 2
+
+  memory:
+    - kind: createdAt_monotonic_strict
+    - kind: no_duplicate_message_ids
+
+  infra:
+    - kind: pod_count_unchanged
+    # Use regex_count_at_most for infra-level signals so we don't
+    # collide with markdown text like "**CRITICAL: Never guess..."
+    # appearing inside skill bodies / tool outputs. logging.CRITICAL
+    # in stdlib logging emits a level token surrounded by whitespace,
+    # so anchor on word-boundaries.
+    - kind: regex_count_at_most
+      pattern: "\\bOOMKilled\\b"
+      max: 0
+    - kind: regex_count_at_most
+      pattern: "\\bpanic:"
+      max: 0
+    - kind: regex_count_at_most
+      pattern: "\\sCRITICAL\\s+(app\\.|root|uvicorn|asyncio)"
+      max: 0
+
+output:
+  path: ".claude/skills/agent-e2e-replay/out/${name}-${RUN_ID}.json"

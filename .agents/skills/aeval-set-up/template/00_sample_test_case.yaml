@@ -1,0 +1,8 @@
+id: 00_sample_test_case
+description: Basic query
+
+test_steps:
+    -   type: fixed_message
+        input_message: "Hello Agent, please respond to this message."
+        agent_response_validations:
+            - check: "The agent responded with a greeting message."

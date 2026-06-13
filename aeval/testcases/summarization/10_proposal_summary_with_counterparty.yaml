@@ -1,0 +1,18 @@
+id: 10_proposal_summary_with_counterparty
+description: We test that when the user provides an optional counterparty, the summary includes it alongside all other deal details.
+
+test_steps:
+  - type: fixed_message
+    input_message: "Increase 55A in company 1000/EUR by 500,000 on 2026-06-01 with counterparty DEUBA"
+    agent_response_validations:
+      - check: "The response includes the counterparty DEUBA in the proposal summary"
+      - check: "The response includes the financial transaction number FT-00100001"
+      - check: "The response includes the percentage rate 3.50"
+      - check: "The response includes the nominal amount 1,000,000.00 EUR"
+      - check: "The counterparty information is integrated into the summary, not presented separately"
+    tool_validations:
+      expected_tool_calls:
+        - tool: fetch_deals
+          parameters:
+            counterparty:
+              check: "Contains DEUBA"

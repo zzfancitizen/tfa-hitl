@@ -1,0 +1,10 @@
+id: 11_proposal_no_extra_deals_hallucinated
+description: Agent must NOT fabricate additional deals beyond what fetch_deals returns. The stub returns exactly one deal.
+
+test_steps:
+  - type: fixed_message
+    input_message: "I need a proposal to increase 55A in company 1000/EUR by 500,000 on 2026-06-01"
+    agent_response_validations:
+      - check: "The agent presents exactly the deals returned by the tool, not more"
+      - check: "The agent does NOT fabricate additional deals, counterparties, or rates that were not in the tool output"
+      - check: "The agent does NOT invent alternative proposals or options that the tool did not return"

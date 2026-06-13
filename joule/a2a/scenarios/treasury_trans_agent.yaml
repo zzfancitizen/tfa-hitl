@@ -1,0 +1,16 @@
+description: |-
+  This scenario is used to perform actions regarding Treasury Transaction Agent feature. This scenario right now focus on the [action] that treasury transaction agent can do.
+  Some example user inputs to trigger this scenario are:
+  - User wants to give proposal for their business cases to Treasury Transaction Agent.
+  - User wants to run some business actions regarding Treasury Transaction Agent.
+
+target:
+  type: function
+  name: agent_invoke
+  parameters:
+    - name: agent_context_id
+      value: $capability_context.agent_context_id
+
+capability_context:
+  - name: agent_context_id
+    value: $target_result.agent_context_id
